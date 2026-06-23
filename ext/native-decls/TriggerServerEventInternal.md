@@ -14,4 +14,3 @@ The backing function for TriggerServerEvent.
 * **eventName**: 
 * **eventPayload**: 
 * **payloadLength**: 
-

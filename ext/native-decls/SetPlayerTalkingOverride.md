@@ -14,4 +14,3 @@ This function doesn't need to be called every frame, it works like a switcher.
 ## Parameters
 * **player**: The target player.
 * **state**: Overriding state.
-

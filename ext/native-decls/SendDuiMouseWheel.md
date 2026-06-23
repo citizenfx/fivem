@@ -14,4 +14,3 @@ Injects a 'mouse wheel' event for a DUI object.
 * **duiObject**: The DUI browser handle.
 * **deltaY**: The wheel Y delta.
 * **deltaX**: The wheel X delta.
-

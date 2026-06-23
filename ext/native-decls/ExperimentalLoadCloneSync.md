@@ -13,4 +13,3 @@ This native is not implemented.
 ## Parameters
 * **entity**: 
 * **data**: 
-

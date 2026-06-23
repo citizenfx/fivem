@@ -13,4 +13,3 @@ void SET_SNAKEOIL_FOR_ENTRY(char* name, char* path, char* data);
 * **name**: 
 * **path**: 
 * **data**: 
-

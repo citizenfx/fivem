@@ -16,4 +16,3 @@ void SET_MODEL_HEADLIGHT_CONFIGURATION(Hash modelHash, float ratePerSecond, floa
 * **ratePerSecond**: 
 * **headlightRotation**: 
 * **invertRotation**: 
-

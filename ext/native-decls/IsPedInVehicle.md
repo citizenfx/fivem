@@ -14,4 +14,3 @@ BOOL IS_PED_IN_VEHICLE(Ped ped, Vehicle vehicle);
 
 ## Return value
 Returns `true` if the specified `ped` is in the specified `vehicle`
-

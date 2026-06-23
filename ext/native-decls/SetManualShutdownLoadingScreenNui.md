@@ -13,4 +13,3 @@ void SET_MANUAL_SHUTDOWN_LOADING_SCREEN_NUI(BOOL manualShutdown);
 
 ## Parameters
 * **manualShutdown**: TRUE to manually shut down the loading screen NUI.
-

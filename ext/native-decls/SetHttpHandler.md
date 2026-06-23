@@ -60,4 +60,3 @@ end)
 
 ## Parameters
 * **handler**: The handler function.
-

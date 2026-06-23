@@ -13,4 +13,3 @@ Commits the backing pixels to the specified runtime texture.
 
 ## Parameters
 * **tex**: The runtime texture handle.
-

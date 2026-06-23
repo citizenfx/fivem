@@ -14,4 +14,3 @@ Overrides a ped model personality type.
 ## Parameters
 * **modelHash**: Ped's model.
 * **personalityHash**: Personality hash.
-

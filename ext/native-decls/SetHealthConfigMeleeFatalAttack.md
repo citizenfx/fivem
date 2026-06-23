@@ -14,4 +14,3 @@ Sets default melee cardinal fatal attack value for specific health config.
 ## Parameters
 * **configName**: Name of health config.
 * **newValue**: Value
-

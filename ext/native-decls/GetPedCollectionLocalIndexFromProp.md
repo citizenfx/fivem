@@ -30,4 +30,3 @@ SetPedCollectionPropIndex(ped, 0, name, index, 0, false)
 
 ## Return value
 Local index inside a collection that the given global prop index corresponds to. Returns -1 if Ped is not found or the global index is out of bounds.
-

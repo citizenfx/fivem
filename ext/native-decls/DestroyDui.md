@@ -12,4 +12,3 @@ Destroys a DUI browser.
 
 ## Parameters
 * **duiObject**: The DUI browser handle.
-

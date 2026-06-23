@@ -11,4 +11,3 @@ void DELETE_FUNCTION_REFERENCE(char* referenceIdentity);
 
 ## Parameters
 * **referenceIdentity**: 
-

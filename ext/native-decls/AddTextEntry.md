@@ -12,4 +12,3 @@ void ADD_TEXT_ENTRY(char* entryKey, char* entryText);
 ## Parameters
 * **entryKey**: 
 * **entryText**: 
-

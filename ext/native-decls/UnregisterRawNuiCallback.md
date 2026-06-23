@@ -13,4 +13,3 @@ Use along side the REGISTER_RAW_NUI_CALLBACK native.
 
 ## Parameters
 * **callbackType**: The callback type to target
-

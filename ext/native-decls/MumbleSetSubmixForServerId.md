@@ -13,4 +13,3 @@ Sets the audio submix ID for a specified player using Mumble 'Native Audio' func
 ## Parameters
 * **serverId**: The player's server ID.
 * **submixId**: The submix ID.
-

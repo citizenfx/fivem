@@ -24,4 +24,3 @@ build = func(resourceName: string, cb: func(success: bool, status: string): void
 ## Parameters
 * **factoryId**: The identifier for the build task.
 * **factoryFn**: The factory function.
-

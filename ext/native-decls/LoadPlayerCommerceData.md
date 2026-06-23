@@ -14,4 +14,3 @@ Requests the commerce data for the specified player, including the owned SKUs. U
 
 ## Parameters
 * **playerSrc**: The player handle
-

@@ -18,4 +18,3 @@ GetPedModelHealthConfig(`mp_f_freemode_01`)
 
 ## Parameters
 * **modelHash**: Ped's model.
-

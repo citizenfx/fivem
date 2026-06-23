@@ -14,4 +14,3 @@ Sets default injured health threshold value for specific health config.
 ## Parameters
 * **configName**: Name of health config.
 * **newValue**: Value
-

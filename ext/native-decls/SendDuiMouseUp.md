@@ -13,4 +13,3 @@ Injects a 'mouse up' event for a DUI object. Coordinates are expected to be set 
 ## Parameters
 * **duiObject**: The DUI browser handle.
 * **button**: Either `'left'`, `'middle'` or `'right'`.
-

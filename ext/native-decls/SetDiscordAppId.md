@@ -12,4 +12,3 @@ This native sets the app id for the discord rich presence implementation.
 
 ## Parameters
 * **appId**: A valid Discord API App Id, can be generated at https://discordapp.com/developers/applications/
-

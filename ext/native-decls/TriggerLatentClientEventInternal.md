@@ -16,4 +16,3 @@ The backing function for TriggerLatentClientEvent.
 * **eventPayload**: 
 * **payloadLength**: 
 * **bps**: 
-

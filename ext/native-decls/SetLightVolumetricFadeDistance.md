@@ -14,4 +14,3 @@ Set the fade distance for volumetric lightingn.
 ## Parameters
 
 * **volumetricFadeDistance**: The maximum distance
-

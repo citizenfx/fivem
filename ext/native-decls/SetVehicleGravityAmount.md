@@ -13,4 +13,3 @@ void SET_VEHICLE_GRAVITY_AMOUNT(Vehicle vehicle, float gravity);
 ## Parameters
 * **vehicle**: 
 * **gravity**: 
-

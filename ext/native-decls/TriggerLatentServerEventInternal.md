@@ -15,4 +15,3 @@ The backing function for TriggerLatentServerEvent.
 * **eventPayload**: 
 * **payloadLength**: 
 * **bps**: 
-

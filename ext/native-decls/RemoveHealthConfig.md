@@ -13,4 +13,3 @@ Removes health config.
 
 ## Parameters
 * **configName**: Removes config name. Cannot be default game health config name.
-

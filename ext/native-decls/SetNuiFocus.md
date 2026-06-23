@@ -12,4 +12,3 @@ void SET_NUI_FOCUS(BOOL hasFocus, BOOL hasCursor);
 ## Parameters
 * **hasFocus**: 
 * **hasCursor**: 
-

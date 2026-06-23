@@ -13,4 +13,3 @@ Navigates the specified DUI browser to a different URL.
 ## Parameters
 * **duiObject**: The DUI browser handle.
 * **url**: The new URL.
-

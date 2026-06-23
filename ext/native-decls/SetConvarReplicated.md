@@ -18,4 +18,3 @@ SetConvarReplicated('voice_useNativeAudio', 'true')
 ## Parameters
 * **varName**: The console variable name.
 * **value**: The value to set for the given console variable.
-

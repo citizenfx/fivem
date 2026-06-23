@@ -13,4 +13,3 @@ Sends a message to the specific DUI root page. This is similar to SEND\_NUI\_MES
 ## Parameters
 * **duiObject**: The DUI browser handle.
 * **jsonString**: The message, encoded as JSON.
-

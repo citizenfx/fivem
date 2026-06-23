@@ -12,4 +12,3 @@ Returns true if the profiler is active.
 
 ## Return value
 True or false.
-

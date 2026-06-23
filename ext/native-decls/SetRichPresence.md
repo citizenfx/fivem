@@ -12,4 +12,3 @@ Sets the player's rich presence detail state for social platform providers to a 
 
 ## Parameters
 * **presenceState**: The rich presence string to set.
-

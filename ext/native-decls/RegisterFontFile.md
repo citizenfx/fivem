@@ -13,4 +13,3 @@ The .gfx file has to be registered with the streamer already.
 
 ## Parameters
 * **fileName**: The name of the .gfx file, without extension.
-

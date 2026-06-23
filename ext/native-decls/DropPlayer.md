@@ -12,4 +12,3 @@ void DROP_PLAYER(char* playerSrc, char* reason);
 ## Parameters
 * **playerSrc**: 
 * **reason**: 
-

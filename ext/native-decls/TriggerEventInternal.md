@@ -14,4 +14,3 @@ The backing function for TriggerEvent.
 * **eventName**: 
 * **eventPayload**: 
 * **payloadLength**: 
-

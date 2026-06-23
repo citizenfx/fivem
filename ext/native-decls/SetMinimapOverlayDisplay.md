@@ -18,4 +18,3 @@ Sets the display info for a minimap overlay.
 * **xScale**: The X scale for the overlay. This is equivalent to the Flash _xscale property, therefore 100 = 100%.
 * **yScale**: The Y scale for the overlay. This is equivalent to the Flash _yscale property.
 * **alpha**: The alpha value for the overlay. This is equivalent to the Flash _alpha property, therefore 100 = 100%.
-

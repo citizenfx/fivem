@@ -14,4 +14,3 @@ Sets a clickable button to be displayed in a player's Discord rich presence.
 * **index**: The button index, either 0 or 1.
 * **label**: The text to display on the button.
 * **url**: The URL to open when clicking the button. This has to start with `fivem://connect/` or `https://`.
-

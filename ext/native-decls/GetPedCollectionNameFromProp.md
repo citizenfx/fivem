@@ -30,4 +30,3 @@ SetPedCollectionPropIndex(ped, 0, name, index, 0, false)
 
 ## Return value
 Name of the collection that the given global drawable ID corresponds to. Base game collection is an empty string. Returns null if Ped is not found or the global index is out of bounds.
-

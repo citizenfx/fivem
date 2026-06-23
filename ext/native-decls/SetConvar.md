@@ -12,4 +12,3 @@ void SET_CONVAR(char* varName, char* value);
 ## Parameters
 * **varName**: 
 * **value**: 
-

@@ -24,4 +24,3 @@ Adds new health config.
 * **writheFromBulletThreshold**: Writhe from bulled threshold value.
 * **meleeCardinalFatalAttack**: Melee cardinal fatal attack check value.
 * **invincible**: Invincible value.
-

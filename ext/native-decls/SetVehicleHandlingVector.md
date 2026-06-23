@@ -16,4 +16,3 @@ Sets a handling override for a specific vehicle. Certain handling flags can only
 * **class_**: The handling class to set. Only "CHandlingData" is supported at this time.
 * **fieldName**: The field name to set. These match the keys in `handling.meta`.
 * **value**: The Vector3 value to set.
-

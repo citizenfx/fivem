@@ -14,4 +14,3 @@ To be able to use [_SET_WEATHER_TYPE_TRANSITION](#_0x578C752848ECFA0C), this has
 
 ## Parameters
 * **network**: true to let the network control weather, false to not use network weather behavior.
-

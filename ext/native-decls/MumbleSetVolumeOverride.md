@@ -15,4 +15,3 @@ Set to -1.0 to reset the Volume override.
 ## Parameters
 * **player**: A game player index.
 * **volume**: The volume, ranging from 0.0 to 1.0 (or above).
-

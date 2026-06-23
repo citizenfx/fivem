@@ -12,4 +12,3 @@ An internal function which allows the current resource's HLL script runtimes to 
 
 ## Parameters
 * **eventName**: An event name, or "*" to disable HLL event filtering for this resource.
-

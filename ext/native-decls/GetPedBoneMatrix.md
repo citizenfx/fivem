@@ -27,4 +27,3 @@ local fowardVector, rightVector, upVector, position = GetPedBoneMatrix(PlayerPed
 * **rightVector**: 
 * **upVector**: 
 * **position**: 
-

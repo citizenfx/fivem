@@ -13,4 +13,3 @@ Forces the game snow pass to render.
 
 ## Parameters
 * **enabled**: Whether or not to force rendering to use a snow pass.
-

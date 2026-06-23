@@ -13,4 +13,3 @@ Restores an overridden ped model personality type to the default value.
 
 ## Parameters
 * **modelHash**: Ped's model.
-

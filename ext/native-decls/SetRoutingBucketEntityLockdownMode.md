@@ -21,4 +21,3 @@ Lockdown modes are:
 ## Parameters
 * **bucketId**: The routing bucket ID to adjust.
 * **mode**: One of aforementioned modes.
-

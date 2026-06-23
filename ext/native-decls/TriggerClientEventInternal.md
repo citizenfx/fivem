@@ -15,4 +15,3 @@ The backing function for TriggerClientEvent.
 * **eventTarget**: 
 * **eventPayload**: 
 * **payloadLength**: 
-

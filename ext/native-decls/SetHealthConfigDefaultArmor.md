@@ -14,4 +14,3 @@ Sets default armor value for specific health config.
 ## Parameters
 * **configName**: Name of health config.
 * **newValue**: Value
-

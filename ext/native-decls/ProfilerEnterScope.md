@@ -12,4 +12,3 @@ Scope entry for profiler.
 
 ## Parameters
 * **scopeName**: Scope name.
-

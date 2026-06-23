@@ -14,4 +14,3 @@ BOOL IS_PED_ON_MOUNT(Ped ped);
 
 ## Return value
 Returns `true` if the specified `ped` is on a mount.
-

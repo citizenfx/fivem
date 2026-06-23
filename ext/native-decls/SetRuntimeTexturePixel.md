@@ -19,4 +19,3 @@ Sets a pixel in the specified runtime texture. This will have to be committed us
 * **g**: The new G value (0-255).
 * **b**: The new B value (0-255).
 * **a**: The new A value (0-255).
-

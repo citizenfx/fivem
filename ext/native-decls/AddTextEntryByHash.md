@@ -12,4 +12,3 @@ void ADD_TEXT_ENTRY_BY_HASH(Hash entryKey, char* entryText);
 ## Parameters
 * **entryKey**: 
 * **entryText**: 
-

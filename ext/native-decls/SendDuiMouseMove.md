@@ -14,4 +14,3 @@ Injects a 'mouse move' event for a DUI object. Coordinates are in browser space.
 * **duiObject**: The DUI browser handle.
 * **x**: The mouse X position.
 * **y**: The mouse Y position.
-
