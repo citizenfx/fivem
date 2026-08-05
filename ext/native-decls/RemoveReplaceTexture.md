@@ -14,5 +14,5 @@ Experimental natives, please do not use in a live environment.
 
 ## Parameters
 
-* **origTxd**: 
-* **origTxn**: 
+* **origTxd**:
+* **origTxn**:

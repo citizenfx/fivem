@@ -10,7 +10,7 @@ game: gta5
 BOOL GET_TRAIN_DIRECTION(Vehicle train);
 ```
 
-Gets the direction the train is facing 
+Gets the direction the train is facing
 
 ## Parameters
 

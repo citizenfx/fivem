@@ -12,6 +12,6 @@ float GET_VEHICLE_FUEL_LEVEL(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

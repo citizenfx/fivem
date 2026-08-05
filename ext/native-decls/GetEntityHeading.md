@@ -11,6 +11,6 @@ float GET_ENTITY_HEADING(Entity entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

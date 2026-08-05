@@ -11,6 +11,6 @@ Vector3 GET_ENTITY_VELOCITY(Entity entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

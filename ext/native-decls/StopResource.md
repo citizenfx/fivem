@@ -11,6 +11,6 @@ BOOL STOP_RESOURCE(char* resourceName);
 
 ## Parameters
 
-* **resourceName**: 
+* **resourceName**:
 
 ## Return value

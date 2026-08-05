@@ -12,6 +12,6 @@ float GET_VEHICLE_CURRENT_RPM(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

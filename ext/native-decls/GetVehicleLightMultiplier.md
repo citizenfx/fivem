@@ -12,6 +12,6 @@ float GET_VEHICLE_LIGHT_MULTIPLIER(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

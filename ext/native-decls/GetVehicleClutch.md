@@ -12,6 +12,6 @@ float GET_VEHICLE_CLUTCH(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

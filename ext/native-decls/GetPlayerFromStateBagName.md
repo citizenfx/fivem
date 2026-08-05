@@ -1,9 +1,9 @@
 ---
 ns: CFX
-apiset: shared 
+apiset: shared
 ---
 
-## GET_PLAYER_FROM_STATE_BAG_NAME 
+## GET_PLAYER_FROM_STATE_BAG_NAME
 
 ```c
 int GET_PLAYER_FROM_STATE_BAG_NAME(char* bagName);
@@ -31,7 +31,7 @@ AddStateBagChangeHandler("isDead", null, async (bagName, key, value /* boolean *
 ```
 
 ```lua
-AddStateBagChangeHandler("isDead", nil, function(bagName, key, value) 
+AddStateBagChangeHandler("isDead", nil, function(bagName, key, value)
     local ply = GetPlayerFromStateBagName(bagName)
     -- The player doesn't exist!
     if ply == 0 then return end

@@ -11,4 +11,4 @@ void END_FIND_PICKUP(int findHandle);
 
 ## Parameters
 
-* **findHandle**: 
+* **findHandle**:

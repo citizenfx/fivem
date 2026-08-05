@@ -11,4 +11,4 @@ void ENABLE_ENHANCED_HOST_SUPPORT(BOOL enabled);
 
 ## Parameters
 
-* **enabled**: 
+* **enabled**:

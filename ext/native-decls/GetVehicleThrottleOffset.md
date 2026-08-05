@@ -13,8 +13,8 @@ float GET_VEHICLE_THROTTLE_OFFSET(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value
 
-A float among -1 and 1 according if the vehicle is moving forwards or backwards  
+A float among -1 and 1 according if the vehicle is moving forwards or backwards

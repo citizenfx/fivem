@@ -13,7 +13,7 @@ Depending on your use case you may need to use `add_acl resource.<your_resource_
 
 ## Parameters
 
-* **commandString**: 
+* **commandString**:
 
 ## Examples
 

@@ -23,12 +23,12 @@ This native is a setter for [`GET_VEHICLE_HAS_FLAG`](#_0xD85C9F57).
 local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)
 if not vehicle then return end
 
-SetVehicleFlag(vehicle, 43, true) -- Set the vehicle as electric 
+SetVehicleFlag(vehicle, 43, true) -- Set the vehicle as electric
 ```
 
 ```javascript
 let vehicle = GetVehiclePedIsIn(PlayerPedId(), false);
 if (!vehicle) return;
 
-SetVehicleFlag(vehicle, 43, true);  // Set the vehicle as electric 
+SetVehicleFlag(vehicle, 43, true);  // Set the vehicle as electric
 ```

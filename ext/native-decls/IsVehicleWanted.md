@@ -12,6 +12,6 @@ BOOL IS_VEHICLE_WANTED(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

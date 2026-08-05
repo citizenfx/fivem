@@ -11,5 +11,5 @@ void GET_NUI_CURSOR_POSITION(int* x, int* y);
 
 ## Parameters
 
-* **x**: 
-* **y**: 
+* **x**:
+* **y**:

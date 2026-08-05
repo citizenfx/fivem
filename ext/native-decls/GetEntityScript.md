@@ -11,6 +11,6 @@ char* GET_ENTITY_SCRIPT(Entity entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

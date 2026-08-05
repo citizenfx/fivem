@@ -11,6 +11,6 @@ int GET_NUM_PLAYER_TOKENS(char* playerSrc);
 
 ## Parameters
 
-* **playerSrc**: 
+* **playerSrc**:
 
 ## Return value

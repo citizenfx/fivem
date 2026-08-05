@@ -23,7 +23,7 @@ A string that contains the value stored in the Kvp or nil/null if none.
 ## Examples
 
 ```lua
-local kvpValue = GetExternalKvpString('food', 'codfish') 
+local kvpValue = GetExternalKvpString('food', 'codfish')
 if kvpValue then
 	-- do something!
 end

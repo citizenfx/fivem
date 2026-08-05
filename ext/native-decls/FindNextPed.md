@@ -11,7 +11,7 @@ BOOL FIND_NEXT_PED(int findHandle, Entity* outEntity);
 
 ## Parameters
 
-* **findHandle**: 
-* **outEntity**: 
+* **findHandle**:
+* **outEntity**:
 
 ## Return value

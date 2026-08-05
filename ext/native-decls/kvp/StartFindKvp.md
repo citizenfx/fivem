@@ -26,9 +26,9 @@ SetResourceKvp('mollis:manufacturer', 'Betta Pharmaceuticals')
 
 local kvpHandle = StartFindKvp('mollis:')
 
-if kvpHandle ~= -1 then 
+if kvpHandle ~= -1 then
 	local key
-	
+
 	repeat
 		key = FindKvp(kvpHandle)
 

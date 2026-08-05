@@ -14,7 +14,7 @@ Gets the vehicle indicator light state. 0 = off, 1 = left, 2 = right, 3 = both
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value
 

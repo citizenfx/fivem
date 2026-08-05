@@ -12,13 +12,13 @@ void DRAW_BOX(float x1, float y1, float z1, float x2, float y2, float z2, int re
 
 ## Parameters
 
-* **x1**: 
-* **y1**: 
-* **z1**: 
-* **x2**: 
-* **y2**: 
-* **z2**: 
-* **red**: 
-* **green**: 
-* **blue**: 
-* **alpha**: 
+* **x1**:
+* **y1**:
+* **z1**:
+* **x2**:
+* **y2**:
+* **z2**:
+* **red**:
+* **green**:
+* **blue**:
+* **alpha**:

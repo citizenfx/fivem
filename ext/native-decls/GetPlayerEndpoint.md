@@ -11,6 +11,6 @@ char* GET_PLAYER_ENDPOINT(char* playerSrc);
 
 ## Parameters
 
-* **playerSrc**: 
+* **playerSrc**:
 
 ## Return value

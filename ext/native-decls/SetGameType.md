@@ -11,4 +11,4 @@ void SET_GAME_TYPE(char* gametypeName);
 
 ## Parameters
 
-* **gametypeName**: 
+* **gametypeName**:

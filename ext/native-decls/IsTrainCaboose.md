@@ -8,7 +8,7 @@ game: gta5
 
 ```c
 bool IS_TRAIN_CABOOSE(Vehicle train);
-``` 
+```
 
 ## Parameters
 

@@ -11,6 +11,6 @@ int GET_VEHICLE_ROOF_LIVERY(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

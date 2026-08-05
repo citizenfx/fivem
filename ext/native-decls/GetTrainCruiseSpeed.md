@@ -18,4 +18,4 @@ Gets the trains desired speed.
 
 ## Return value
 
-The desired cruise speed of the train. Not the speed the train is currently traveling at 
+The desired cruise speed of the train. Not the speed the train is currently traveling at

@@ -11,6 +11,6 @@ int FIND_FIRST_PICKUP(Entity* outEntity);
 
 ## Parameters
 
-* **outEntity**: 
+* **outEntity**:
 
 ## Return value

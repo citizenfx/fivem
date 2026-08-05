@@ -12,6 +12,6 @@ float GET_VEHICLE_TURBO_PRESSURE(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -14,12 +14,12 @@ DRAW_RECT, but with a rotation. Seems to be broken.
 
 ## Parameters
 
-* **x**: 
-* **y**: 
-* **width**: 
-* **height**: 
-* **rotation**: 
-* **r**: 
-* **g**: 
-* **b**: 
-* **a**: 
+* **x**:
+* **y**:
+* **width**:
+* **height**:
+* **rotation**:
+* **r**:
+* **g**:
+* **b**:
+* **a**:

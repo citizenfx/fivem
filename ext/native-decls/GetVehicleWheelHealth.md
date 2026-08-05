@@ -12,7 +12,7 @@ float GET_VEHICLE_WHEEL_HEALTH(Vehicle vehicle, int wheelIndex);
 
 ## Parameters
 
-* **vehicle**: 
-* **wheelIndex**: 
+* **vehicle**:
+* **wheelIndex**:
 
 ## Return value

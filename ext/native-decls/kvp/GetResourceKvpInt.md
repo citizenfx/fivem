@@ -22,7 +22,7 @@ The integer value stored under the specified key, or 0 if not found.
 ## Examples
 
 ```lua
-local kvpValue = GetResourceKvpInt('bananabread') 
+local kvpValue = GetResourceKvpInt('bananabread')
 if kvpValue ~= 0 then
 	-- do something!
 end

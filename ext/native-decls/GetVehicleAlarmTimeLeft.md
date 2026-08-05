@@ -12,6 +12,6 @@ int GET_VEHICLE_ALARM_TIME_LEFT(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -12,5 +12,5 @@ void SET_VEHICLE_HIGH_GEAR(Vehicle vehicle, int gear);
 
 ## Parameters
 
-* **vehicle**: 
-* **gear**: 
+* **vehicle**:
+* **gear**:

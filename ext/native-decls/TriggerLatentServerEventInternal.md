@@ -13,7 +13,7 @@ The backing function for TriggerLatentServerEvent.
 
 ## Parameters
 
-* **eventName**: 
-* **eventPayload**: 
-* **payloadLength**: 
-* **bps**: 
+* **eventName**:
+* **eventPayload**:
+* **payloadLength**:
+* **bps**:

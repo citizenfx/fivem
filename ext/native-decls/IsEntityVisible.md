@@ -13,7 +13,7 @@ This native checks if the given entity is visible.
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value
 

@@ -11,6 +11,6 @@ BOOL GET_IS_VEHICLE_ENGINE_RUNNING(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -13,7 +13,7 @@ The backing function for TriggerClientEvent.
 
 ## Parameters
 
-* **eventName**: 
-* **eventTarget**: 
-* **eventPayload**: 
-* **payloadLength**: 
+* **eventName**:
+* **eventTarget**:
+* **eventPayload**:
+* **payloadLength**:

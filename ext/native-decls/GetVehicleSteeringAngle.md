@@ -12,6 +12,6 @@ float GET_VEHICLE_STEERING_ANGLE(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

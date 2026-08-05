@@ -11,6 +11,6 @@ float GET_VEHICLE_DIRT_LEVEL(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -11,6 +11,6 @@ int GET_PED_MAX_HEALTH(Ped ped);
 
 ## Parameters
 
-* **ped**: 
+* **ped**:
 
 ## Return value

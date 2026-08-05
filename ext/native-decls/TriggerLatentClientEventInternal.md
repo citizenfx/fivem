@@ -13,8 +13,8 @@ The backing function for TriggerLatentClientEvent.
 
 ## Parameters
 
-* **eventName**: 
-* **eventTarget**: 
-* **eventPayload**: 
-* **payloadLength**: 
-* **bps**: 
+* **eventName**:
+* **eventTarget**:
+* **eventPayload**:
+* **payloadLength**:
+* **bps**:

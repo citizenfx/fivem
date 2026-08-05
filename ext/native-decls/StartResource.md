@@ -11,6 +11,6 @@ BOOL START_RESOURCE(char* resourceName);
 
 ## Parameters
 
-* **resourceName**: 
+* **resourceName**:
 
 ## Return value

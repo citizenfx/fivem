@@ -15,7 +15,7 @@ Unlike `0x6BEFAA907B076859` which only marks the texture as "can be reused" (and
 
 ```lua
 RemoveTexture(textureId)
-while DoesTextureExist(textureId) do 
+while DoesTextureExist(textureId) do
     Wait(0)
 end
 ```

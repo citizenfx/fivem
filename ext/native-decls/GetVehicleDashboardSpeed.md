@@ -12,6 +12,6 @@ float GET_VEHICLE_DASHBOARD_SPEED(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

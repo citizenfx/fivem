@@ -13,6 +13,6 @@ This native converts the passed string to a hash.
 
 ## Parameters
 
-* **model**: 
+* **model**:
 
 ## Return value

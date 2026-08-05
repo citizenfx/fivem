@@ -12,8 +12,8 @@ BOOL SET_RUNTIME_TEXTURE_ARGB_DATA(long tex, char* buffer, int length);
 
 ## Parameters
 
-* **tex**: 
-* **buffer**: 
-* **length**: 
+* **tex**:
+* **buffer**:
+* **length**:
 
 ## Return value

@@ -11,6 +11,6 @@ BOOL IS_VEHICLE_SIREN_ON(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

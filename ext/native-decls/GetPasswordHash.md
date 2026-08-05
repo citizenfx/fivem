@@ -11,6 +11,6 @@ char* GET_PASSWORD_HASH(char* password);
 
 ## Parameters
 
-* **password**: 
+* **password**:
 
 ## Return value

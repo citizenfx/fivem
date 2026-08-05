@@ -23,7 +23,7 @@ A float that contains the value stored in the Kvp or nil/null if none.
 ## Examples
 
 ```lua
-local kvpValue = GetExternalKvpFloat('drugs', 'mollis') 
+local kvpValue = GetExternalKvpFloat('drugs', 'mollis')
 if kvpValue then
 	-- do something!
 end

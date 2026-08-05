@@ -11,6 +11,6 @@ float GET_VEHICLE_ENGINE_HEALTH(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

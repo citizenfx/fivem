@@ -8,7 +8,7 @@ game: gta5
 
 ```c
 int GET_TRAIN_FORWARD_CARRIAGE(Vehicle train);
-``` 
+```
 
 ## Parameters
 
@@ -16,4 +16,4 @@ int GET_TRAIN_FORWARD_CARRIAGE(Vehicle train);
 
 ## Return value
 
-The handle of the carriage in front of this train in the chain. Otherwise returns 0 if the train has no carriage in front of it 
+The handle of the carriage in front of this train in the chain. Otherwise returns 0 if the train has no carriage in front of it

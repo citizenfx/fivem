@@ -15,8 +15,8 @@ To get a specific type of identifier, use [GET_PLAYER_IDENTIFIER_BY_TYPE](#_0xA6
 
 ## Parameters
 
-* **playerSrc**: 
-* **identiferIndex**: 
+* **playerSrc**:
+* **identiferIndex**:
 
 ## Return value
 

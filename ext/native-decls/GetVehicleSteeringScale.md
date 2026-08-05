@@ -12,6 +12,6 @@ float GET_VEHICLE_STEERING_SCALE(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

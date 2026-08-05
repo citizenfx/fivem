@@ -13,6 +13,6 @@ Currently it only works with peds.
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

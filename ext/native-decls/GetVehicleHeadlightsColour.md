@@ -11,6 +11,6 @@ int GET_VEHICLE_HEADLIGHTS_COLOUR(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

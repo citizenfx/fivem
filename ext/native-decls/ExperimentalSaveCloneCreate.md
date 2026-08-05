@@ -13,6 +13,6 @@ This native is not implemented.
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

@@ -16,7 +16,7 @@ The effect can be reset by calling [`CLEAR_DRAW_ORIGIN`](#_0xDD76B263) and is li
 
 ## Parameters
 
-* **x**: 
-* **y**: 
-* **z**: 
-* **is2d**: 
+* **x**:
+* **y**:
+* **z**:
+* **is2d**:

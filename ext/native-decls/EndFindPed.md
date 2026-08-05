@@ -11,4 +11,4 @@ void END_FIND_PED(int findHandle);
 
 ## Parameters
 
-* **findHandle**: 
+* **findHandle**:

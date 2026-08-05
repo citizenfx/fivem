@@ -13,7 +13,7 @@ float GET_VEHICLE_WHEEL_Y_ROTATION(Vehicle vehicle, int wheelIndex);
 
 ## Parameters
 
-* **vehicle**: 
-* **wheelIndex**: 
+* **vehicle**:
+* **wheelIndex**:
 
 ## Return value

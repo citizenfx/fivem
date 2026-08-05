@@ -11,7 +11,7 @@ BOOL IS_PLAYER_ACE_ALLOWED(char* playerSrc, char* object);
 
 ## Parameters
 
-* **playerSrc**: 
-* **object**: 
+* **playerSrc**:
+* **object**:
 
 ## Return value

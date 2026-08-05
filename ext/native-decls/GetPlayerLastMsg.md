@@ -11,6 +11,6 @@ int GET_PLAYER_LAST_MSG(char* playerSrc);
 
 ## Parameters
 
-* **playerSrc**: 
+* **playerSrc**:
 
 ## Return value

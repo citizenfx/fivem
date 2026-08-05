@@ -23,6 +23,6 @@ end
 
 ## Parameters
 
-* **vehicle**: 
-* **wheelIndex**: 
-* **offset**: 
+* **vehicle**:
+* **wheelIndex**:
+* **offset**:

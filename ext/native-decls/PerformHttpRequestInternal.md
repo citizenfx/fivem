@@ -11,7 +11,7 @@ int PERFORM_HTTP_REQUEST_INTERNAL(char* requestData, int requestDataLength);
 
 ## Parameters
 
-* **requestData**: 
-* **requestDataLength**: 
+* **requestData**:
+* **requestDataLength**:
 
 ## Return value

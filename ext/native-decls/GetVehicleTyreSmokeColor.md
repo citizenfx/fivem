@@ -11,7 +11,7 @@ void GET_VEHICLE_TYRE_SMOKE_COLOR(Vehicle vehicle, int* r, int* g, int* b);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 * **r**:
 * **g**:
 * **b**:

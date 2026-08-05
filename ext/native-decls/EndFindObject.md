@@ -11,4 +11,4 @@ void END_FIND_OBJECT(int findHandle);
 
 ## Parameters
 
-* **findHandle**: 
+* **findHandle**:

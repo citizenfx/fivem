@@ -12,5 +12,5 @@ void SET_TEXT_WRAP(float start, float end);
 
 ## Parameters
 
-* **start**: 
-* **end**: 
+* **start**:
+* **end**:

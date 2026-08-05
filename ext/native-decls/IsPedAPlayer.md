@@ -13,7 +13,7 @@ This native checks if the given ped is a player.
 
 ## Parameters
 
-* **ped**: 
+* **ped**:
 
 ## Return value
 

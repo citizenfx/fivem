@@ -12,6 +12,6 @@ BOOL SET_TEXT_CHAT_ENABLED(BOOL enabled);
 
 ## Parameters
 
-* **enabled**: 
+* **enabled**:
 
 ## Return value

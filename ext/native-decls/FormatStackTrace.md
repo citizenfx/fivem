@@ -13,6 +13,6 @@ An internal function for converting a stack trace object to a string.
 
 ## Parameters
 
-* **traceData**: 
+* **traceData**:
 
 ## Return value

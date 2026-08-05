@@ -12,6 +12,6 @@ BOOL IS_VEHICLE_ENGINE_STARTING(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -8,7 +8,7 @@ game: gta5
 
 ```c
 int GET_TRAIN_TRACK_INDEX(Vehicle train);
-``` 
+```
 
 ## Parameters
 

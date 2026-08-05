@@ -11,6 +11,6 @@ int GET_VEHICLE_LIVERY(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

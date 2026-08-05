@@ -59,7 +59,7 @@ AddStateBagChangeHandler("blockTasks", null, async (bagName, key, value /* boole
 ```
 
 ```lua
-AddStateBagChangeHandler("blockTasks", nil, function(bagName, key, value) 
+AddStateBagChangeHandler("blockTasks", nil, function(bagName, key, value)
     local entity = GetEntityFromStateBagName(bagName)
     -- Whoops, we don't have a valid entity!
     if entity == 0 then return end

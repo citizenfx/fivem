@@ -12,6 +12,6 @@ float GET_VEHICLE_ENGINE_TEMPERATURE(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

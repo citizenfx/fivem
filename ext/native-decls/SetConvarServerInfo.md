@@ -11,5 +11,5 @@ void SET_CONVAR_SERVER_INFO(char* varName, char* value);
 
 ## Parameters
 
-* **varName**: 
-* **value**: 
+* **varName**:
+* **value**:

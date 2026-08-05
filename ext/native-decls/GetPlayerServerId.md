@@ -11,6 +11,6 @@ int GET_PLAYER_SERVER_ID(Player player);
 
 ## Parameters
 
-* **player**: 
+* **player**:
 
 ## Return value

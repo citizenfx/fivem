@@ -12,7 +12,7 @@ BOOL IS_BIGMAP_FULL();
 
 ## Return value
 
-Returns true if the full map is currently revealed on the minimap. 
+Returns true if the full map is currently revealed on the minimap.
 Use [`IsBigmapActive`](#_0xFFF65C63) to check if the minimap is currently expanded or in it's normal state.
 
 ## Examples

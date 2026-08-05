@@ -12,5 +12,5 @@ void SET_VEHICLE_ALARM_TIME_LEFT(Vehicle vehicle, int time);
 
 ## Parameters
 
-* **vehicle**: 
-* **time**: 
+* **vehicle**:
+* **time**:

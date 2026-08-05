@@ -14,7 +14,7 @@ Returns the offset of the specified wheel relative to the wheel's axle center.
 
 ## Parameters
 
-* **vehicle**: 
-* **wheelIndex**: 
+* **vehicle**:
+* **wheelIndex**:
 
 ## Return value

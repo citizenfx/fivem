@@ -8,7 +8,7 @@ game: gta5
 
 ```c
 int GET_TRAIN_BACKWARD_CARRIAGE(Vehicle train);
-``` 
+```
 
 ## Parameters
 
@@ -16,4 +16,4 @@ int GET_TRAIN_BACKWARD_CARRIAGE(Vehicle train);
 
 ## Return value
 
-The handle of the carriage behind this train in the chain. Otherwise returns 0 if the train is the caboose of the chain. 
+The handle of the carriage behind this train in the chain. Otherwise returns 0 if the train is the caboose of the chain.

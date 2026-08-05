@@ -12,4 +12,4 @@ void SET_TEXT_JUSTIFICATION(int justifyType);
 
 ## Parameters
 
-* **justifyType**: 
+* **justifyType**:

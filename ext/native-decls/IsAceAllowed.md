@@ -11,6 +11,6 @@ BOOL IS_ACE_ALLOWED(char* object);
 
 ## Parameters
 
-* **object**: 
+* **object**:
 
 ## Return value

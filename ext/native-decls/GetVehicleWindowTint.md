@@ -11,6 +11,6 @@ int GET_VEHICLE_WINDOW_TINT(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

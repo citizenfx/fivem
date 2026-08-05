@@ -13,8 +13,8 @@ Internal function for setting a state bag value.
 
 ## Parameters
 
-* **bagName**: 
-* **keyName**: 
-* **valueData**: 
-* **valueLength**: 
+* **bagName**:
+* **keyName**:
+* **valueData**:
+* **valueLength**:
 * **replicated**:

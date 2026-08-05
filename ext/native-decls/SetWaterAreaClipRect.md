@@ -21,10 +21,10 @@ SetWaterAreaClipRect(-4000, -4000, 4500, 8000)
 
 ## Parameters
 
-* **minX**: 
-* **minY**: 
-* **maxX**: 
-* **maxY**: 
+* **minX**:
+* **minY**:
+* **maxX**:
+* **maxY**:
 
 ```
 Supported Builds: 2189+

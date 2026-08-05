@@ -13,8 +13,8 @@ Returns the world matrix of the specified camera. To turn this into a view matri
 
 ## Parameters
 
-* **camera**: 
-* **rightVector**: 
-* **forwardVector**: 
-* **upVector**: 
-* **position**: 
+* **camera**:
+* **rightVector**:
+* **forwardVector**:
+* **upVector**:
+* **position**:

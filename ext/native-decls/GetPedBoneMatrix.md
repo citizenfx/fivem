@@ -20,12 +20,12 @@ local fowardVector, rightVector, upVector, position = GetPedBoneMatrix(PlayerPed
 
 ## Parameters
 
-* **ped**: 
-* **boneId**: 
+* **ped**:
+* **boneId**:
 
 ## Return value
 
-* **forwardVector**: 
-* **rightVector**: 
-* **upVector**: 
-* **position**: 
+* **forwardVector**:
+* **rightVector**:
+* **upVector**:
+* **position**:

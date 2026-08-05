@@ -11,6 +11,6 @@ char* GET_VEHICLE_NUMBER_PLATE_TEXT(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

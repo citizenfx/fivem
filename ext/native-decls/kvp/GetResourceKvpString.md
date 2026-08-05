@@ -22,7 +22,7 @@ The string value stored under the specified key, or nil/null if not found.
 ## Examples
 
 ```lua
-local kvpValue = GetResourceKvpString('codfish') 
+local kvpValue = GetResourceKvpString('codfish')
 if kvpValue then
 	-- do something!
 end

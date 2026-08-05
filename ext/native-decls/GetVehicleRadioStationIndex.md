@@ -11,6 +11,6 @@ int GET_VEHICLE_RADIO_STATION_INDEX(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

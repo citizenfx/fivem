@@ -11,5 +11,5 @@ void REGISTER_NUI_CALLBACK(char* callbackType, func callback);
 
 ## Parameters
 
-* **callbackType**: 
-* **callback**: 
+* **callbackType**:
+* **callback**:

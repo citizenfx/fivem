@@ -13,6 +13,6 @@ The backing function for TriggerEvent.
 
 ## Parameters
 
-* **eventName**: 
-* **eventPayload**: 
-* **payloadLength**: 
+* **eventName**:
+* **eventPayload**:
+* **payloadLength**:

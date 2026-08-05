@@ -11,6 +11,6 @@ int GET_NUM_PLAYER_IDENTIFIERS(char* playerSrc);
 
 ## Parameters
 
-* **playerSrc**: 
+* **playerSrc**:
 
 ## Return value

@@ -13,4 +13,4 @@ Internal function for ensuring an entity has a state bag.
 
 ## Parameters
 
-* **entity**: 
+* **entity**:

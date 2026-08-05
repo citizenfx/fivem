@@ -11,6 +11,6 @@ BOOL DOES_ENTITY_EXIST(Object entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

@@ -13,8 +13,8 @@ Returns the value of a state bag key.
 
 ## Parameters
 
-* **bagName**: 
-* **key**: 
+* **bagName**:
+* **key**:
 
 ## Return value
 

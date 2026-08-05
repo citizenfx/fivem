@@ -11,6 +11,6 @@ Hash GET_ENTITY_MODEL(Entity entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value

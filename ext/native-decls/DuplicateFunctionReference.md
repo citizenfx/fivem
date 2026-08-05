@@ -11,6 +11,6 @@ char* DUPLICATE_FUNCTION_REFERENCE(char* referenceIdentity);
 
 ## Parameters
 
-* **referenceIdentity**: 
+* **referenceIdentity**:
 
 ## Return value

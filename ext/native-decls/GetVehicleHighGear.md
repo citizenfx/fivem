@@ -12,6 +12,6 @@ int GET_VEHICLE_HIGH_GEAR(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

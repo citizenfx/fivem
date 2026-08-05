@@ -11,7 +11,7 @@ BOOL IS_PRINCIPAL_ACE_ALLOWED(char* principal, char* object);
 
 ## Parameters
 
-* **principal**: 
-* **object**: 
+* **principal**:
+* **object**:
 
 ## Return value

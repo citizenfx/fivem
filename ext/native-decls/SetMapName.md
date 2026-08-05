@@ -11,4 +11,4 @@ void SET_MAP_NAME(char* mapName);
 
 ## Parameters
 
-* **mapName**: 
+* **mapName**:

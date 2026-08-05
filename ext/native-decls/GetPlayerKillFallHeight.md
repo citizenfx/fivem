@@ -14,5 +14,6 @@ A getter for [SET_PLAYER_KILL_FALL_HEIGHT](#_0xAEF2C6A4).
 
 ## Return value
 
-Returns the height from which the player will instantly die due to fall damage.  
+Returns the height from which the player will instantly die due to fall damage.
+
 The default value is `15.0`.

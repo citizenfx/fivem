@@ -11,6 +11,6 @@ int GET_VEHICLE_WHEEL_TYPE(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

@@ -11,6 +11,6 @@ Hash GET_PED_CAUSE_OF_DEATH(Ped ped);
 
 ## Parameters
 
-* **ped**: 
+* **ped**:
 
 ## Return value

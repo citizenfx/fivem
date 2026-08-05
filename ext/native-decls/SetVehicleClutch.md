@@ -12,5 +12,5 @@ void SET_VEHICLE_CLUTCH(Vehicle vehicle, float clutch);
 
 ## Parameters
 
-* **vehicle**: 
-* **clutch**: 
+* **vehicle**:
+* **clutch**:

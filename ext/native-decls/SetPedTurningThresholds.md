@@ -29,7 +29,7 @@ Default Max: 135 Degrees
 
 If the transition angle is within the shaded portion (x), there will be no transition(Quicker)
 The angle corresponds to where you are looking(North on the circle) vs. the heading of your Ped.
-Note: For some reason, 
+Note: For some reason,
 
 You can set these values to whatever you'd like with this native, but keep in mind that the transitional spin is only clockwise for some reason.
 

@@ -11,6 +11,6 @@ BOOL SEND_NUI_MESSAGE(char* jsonString);
 
 ## Parameters
 
-* **jsonString**: 
+* **jsonString**:
 
 ## Return value

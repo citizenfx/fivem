@@ -13,6 +13,6 @@ Currently it only works when set to "all players".
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

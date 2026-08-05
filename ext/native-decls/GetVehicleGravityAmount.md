@@ -12,6 +12,6 @@ float GET_VEHICLE_GRAVITY_AMOUNT(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

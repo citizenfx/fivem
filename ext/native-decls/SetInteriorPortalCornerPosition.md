@@ -25,7 +25,7 @@ if interiorId ~= 0 then
       SetInteriorPortalCornerPosition(interiorId, portalIndex, cornerIndex, 0.0, 0.0, 0.0)
     end
   end
-  
+
   RefreshInterior(interiorId)
 end
 ```

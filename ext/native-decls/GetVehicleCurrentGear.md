@@ -12,6 +12,6 @@ int GET_VEHICLE_CURRENT_GEAR(Vehicle vehicle);
 
 ## Parameters
 
-* **vehicle**: 
+* **vehicle**:
 
 ## Return value

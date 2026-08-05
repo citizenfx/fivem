@@ -13,7 +13,7 @@ See [GET_PLAYER_PEER_STATISTICS](#_0x9A928294) if you want more detailed informa
 
 ## Parameters
 
-* **playerSrc**: 
+* **playerSrc**:
 
 ## Return value
 

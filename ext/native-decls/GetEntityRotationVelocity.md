@@ -11,6 +11,6 @@ Vector3 GET_ENTITY_ROTATION_VELOCITY(Entity entity);
 
 ## Parameters
 
-* **entity**: 
+* **entity**:
 
 ## Return value
