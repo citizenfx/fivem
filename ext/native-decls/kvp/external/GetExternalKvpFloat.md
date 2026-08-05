@@ -25,6 +25,6 @@ A float that contains the value stored in the Kvp or nil/null if none.
 ```lua
 local kvpValue = GetExternalKvpFloat('drugs', 'mollis')
 if kvpValue then
-	-- do something!
+    -- do something!
 end
 ```

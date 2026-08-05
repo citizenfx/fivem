@@ -20,7 +20,7 @@ This native ensures all `_NO_SYNC` operations are synchronized with the disk/fil
 local key = "bug_%d"
 local value = "unintended_feature_%d"
 for i=1,10000 do
-	SetResourceKvpNoSync(key:format(i), value:format(i))
+    SetResourceKvpNoSync(key:format(i), value:format(i))
 end
 
 -- Ensure all data is synchronized to the filesystem

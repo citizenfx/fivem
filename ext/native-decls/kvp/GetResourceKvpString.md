@@ -24,6 +24,6 @@ The string value stored under the specified key, or nil/null if not found.
 ```lua
 local kvpValue = GetResourceKvpString('codfish')
 if kvpValue then
-	-- do something!
+    -- do something!
 end
 ```

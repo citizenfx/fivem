@@ -28,7 +28,7 @@ local KEY_SPACE = 32
 DisableRawKeyThisFrame(KEY_SPACE)
 -- This will not get triggered this frame
 if IsRawKeyDown(KEY_SPACE) then
-	print("unreachable :(")
+    print("unreachable :(")
 end
 -- this will get triggered
 if IsDisabledRawKeyDown(KEY_SPACE) then

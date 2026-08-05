@@ -26,18 +26,18 @@ A KVP find handle to use with [FIND_KVP](#_0xBD7BEBC5) and close with [END_FIND_
 local kvpHandle = StartFindExternalKvp('drugs', 'mollis:')
 
 if kvpHandle ~= -1 then
-	local key
+    local key
 
-	repeat
-		key = FindKvp(kvpHandle)
+    repeat
+        key = FindKvp(kvpHandle)
 
-		if key then
-			print(('%s: %s'):format(key, GetResourceKvpString(key)))
-		end
-	until not key
+        if key then
+            print(('%s: %s'):format(key, GetResourceKvpString(key)))
+        end
+    until not key
 
-	EndFindKvp(kvpHandle)
+    EndFindKvp(kvpHandle)
 else
-	print('No KVPs found')
+    print('No KVPs found')
 end
 ```

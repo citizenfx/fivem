@@ -14,9 +14,9 @@ int GET_ROPE_FLAGS(int rope);
 enum eRopeFlags
 {
     DrawShadowEnabled = 2,
-	Breakable = 4,
-	RopeUnwindingFront = 8,
-	RopeWinding = 32
+    Breakable = 4,
+    RopeUnwindingFront = 8,
+    RopeWinding = 32
 }
 ```
 

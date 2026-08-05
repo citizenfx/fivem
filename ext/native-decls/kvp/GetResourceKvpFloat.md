@@ -24,6 +24,6 @@ The floating-point value stored under the specified key, or 0.0 if not found.
 ```lua
 local kvpValue = GetResourceKvpFloat('mollis')
 if kvpValue ~= 0.0 then
-	-- do something!
+    -- do something!
 end
 ```

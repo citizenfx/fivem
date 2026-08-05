@@ -25,6 +25,6 @@ A int that contains the value stored in the Kvp or nil/null if none.
 ```lua
 local kvpValue = GetExternalKvpInt('food', 'bananabread')
 if kvpValue then
-	-- do something!
+    -- do something!
 end
 ```

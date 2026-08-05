@@ -24,6 +24,6 @@ The integer value stored under the specified key, or 0 if not found.
 ```lua
 local kvpValue = GetResourceKvpInt('bananabread')
 if kvpValue ~= 0 then
-	-- do something!
+    -- do something!
 end
 ```

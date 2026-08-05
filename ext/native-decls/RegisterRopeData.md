@@ -21,7 +21,7 @@ Once a rope data is registered it can be used indefinitely and you should take c
 local ropeType = RegisterRopeData(6, 0.15, "steel_cable", "steel_cable_n", 1.0, 1.0, 8.775, 0.97, 30.0, 0.25, 1.775, 0x00FFFF00)
 if ropeType ~= -1 then
     local coords = GetEntityCoords(PlayerPedId()) + vector3(0.0, 0.0, 5.0)
-	AddRope(coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, 25.0, ropeType, 10.0, 0.0, 1.0, false, false, false, 1.0, false, 0)
+    AddRope(coords.x, coords.y, coords.z, 0.0, 0.0, 0.0, 25.0, ropeType, 10.0, 0.0, 1.0, false, false, false, 1.0, false, 0)
     RopeLoadTextures()
 end
 ```

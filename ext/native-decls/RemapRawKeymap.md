@@ -23,11 +23,11 @@ Virtual key codes can be found [here](https://learn.microsoft.com/en-us/windows/
 
 ```lua
 function on_key_up()
-	print("key no longer pressed")
+    print("key no longer pressed")
 end
 
 function on_key_down()
-	print("key is pressed")
+    print("key is pressed")
 end
 
 local KEY_SPACE = 32

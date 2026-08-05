@@ -14,9 +14,9 @@ void SET_CLIENT_CONFIG_BOOL(int flagIndex, BOOL enabled);
 enum ClientConfigFlag
 {
     WeaponsNoAutoReload = 0,
-	UIVisibleWhenDead = 1,
-	DisableDeathAudioScene = 2,
-	DisableRemoteAttachments = 3
+    UIVisibleWhenDead = 1,
+    DisableDeathAudioScene = 2,
+    DisableRemoteAttachments = 3
 }
 ```
 
