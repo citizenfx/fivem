@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_HEAD_OVERLAY_DATA
 
 ```c
@@ -23,6 +24,7 @@ end
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 * **index**: Overlay index
 * **overlayValue**: Overlay value pointer
@@ -32,4 +34,5 @@ end
 * **overlayOpacity**: Opacity pointer
 
 ## Return value
+
 Returns ped's head overlay data.

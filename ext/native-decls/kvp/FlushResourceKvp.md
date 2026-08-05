@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## FLUSH_RESOURCE_KVP
 
 ```c
@@ -13,6 +14,7 @@ Nonsynchronous operations will not wait for a disk/filesystem flush before retur
 This native ensures all `_NO_SYNC` operations are synchronized with the disk/filesystem.
 
 ## Examples
+
 ```lua
 -- Bulk write many <key, value> pairs to the resource KVP.
 local key = "bug_%d"

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ROOM_INDEX_BY_HASH
 
 ```c
@@ -23,8 +24,10 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 * **roomHash**: Interior room hash.
 
 ## Return value
+
 Room index, -1 if failed.

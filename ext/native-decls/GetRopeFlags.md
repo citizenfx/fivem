@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_ROPE_FLAGS
 
 ```c
@@ -20,7 +21,9 @@ enum eRopeFlags
 ```
 
 ## Parameters
+
 * **rope**: The rope to get the flags for.
 
 ## Return value
+
 The rope's flags.

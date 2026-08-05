@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_HAIR_COLOR
 
 ```c
@@ -21,7 +22,9 @@ end
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 
 ## Return value
+
 Returns ped's primary hair colour.

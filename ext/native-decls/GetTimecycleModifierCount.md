@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_COUNT
 
 ```c
@@ -16,4 +17,5 @@ print("we have  " .. count .. "timecycle modifiers loaded")
 ```
 
 ## Return value
+
 Returns the amount of timecycle modifiers loaded.

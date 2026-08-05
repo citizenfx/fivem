@@ -2,14 +2,15 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_VEHICLE_TOTAL_REPAIRS
 
 ```c
 int GET_VEHICLE_TOTAL_REPAIRS(Vehicle vehicle);
 ```
 
-
 ## Parameters
+
 * **vehicle**: 
 
 ## Return value

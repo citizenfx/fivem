@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_ENTITIES_IN_RADIUS
 
 ```c
@@ -9,14 +10,14 @@ object GET_ENTITIES_IN_RADIUS(float x, float y, float z, float radius, int entit
 ```
 
 ### Supported types
+
 * [1] : Peds (including animals) and players.
 * [2] : Vehicles.
 * [3] : Objects (props), doors, and projectiles.
 
-
 ### Coordinates need to be send unpacked (x,y,z)
-```lua
 
+```lua
 -- Define the allowed model hashes
 local allowedModelHashes = { GetHashKey("p_crate03x"), GetHashKey("p_crate22x") }
 
@@ -33,10 +34,10 @@ for i = 1, #entities do
     local entity = entities[i]
     print(entity)
 end
-
 ```
 
 ## Parameters
+
 * **x**: The X coordinate.
 * **y**: The Y coordinate.
 * **z**: The Z coordinate.
@@ -46,4 +47,5 @@ end
 * **models**: List of allowed models its also optional
 
 ## Return value
+
 An array containing entity handles for each entity.

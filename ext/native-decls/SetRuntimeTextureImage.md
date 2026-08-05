@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_RUNTIME_TEXTURE_IMAGE
 
 ```c
@@ -16,8 +17,10 @@ If the bitmap is a different size compared to the existing texture, it will be r
 This command may end up executed asynchronously, and only update the texture data at a later time.
 
 ## Parameters
+
 * **tex**: A runtime texture handle.
 * **fileName**: The file name of an image to load, or a base64 "data:" URL. This should preferably be a PNG, and has to be specified as a `file` in the resource manifest.
 
 ## Return value
+
 TRUE for success, FALSE for failure.

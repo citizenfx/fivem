@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## CREATE_TIMECYCLE_MODIFIER
 
 ```c
@@ -22,7 +23,9 @@ end
 ```
 
 ## Parameters
+
 * **modifierName**: The new timecycle name, must be unique.
 
 ## Return value
+
 The created timecycle modifier index, or -1 if failed.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## LOAD_PLAYER_COMMERCE_DATA_EXT
 
 ```c
@@ -17,9 +18,11 @@ This will not automatically update whenever a client purchases a package, if you
 This native will temporarily cache the players commerce data for 10 seconds, a call to this native after 10 seconds will re-fetch the players commerce data.
 
 ## Parameters
+
 * **playerSrc**: The player handle
 
 ## Examples
+
 ```lua
 RegisterNetEvent("doesOwnPackage", function(packageIdSku)
 	-- source isn't valid across waits, so we localize it

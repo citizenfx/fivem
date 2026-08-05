@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_EMITTER_PROBE_LENGTH
 
 ```c
@@ -29,6 +30,6 @@ RegisterCommand("resetEmitterProbeLength", function()
 end)
 ```
 
-
 ## Parameters
+
 * **probeLength**: The desired probe length (20.0 - 150.0)

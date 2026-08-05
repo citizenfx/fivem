@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_ENTITY_POPULATION_TYPE
 
 ```c
@@ -11,6 +12,7 @@ int GET_ENTITY_POPULATION_TYPE(Entity entity);
 This native gets an entity's population type.
 
 ## Parameters
+
 * **entity**: the entity to obtain the population type from
 
 ## Return value

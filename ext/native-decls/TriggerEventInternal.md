@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## TRIGGER_EVENT_INTERNAL
 
 ```c
@@ -11,6 +12,7 @@ void TRIGGER_EVENT_INTERNAL(char* eventName, char* eventPayload, int payloadLeng
 The backing function for TriggerEvent.
 
 ## Parameters
+
 * **eventName**: 
 * **eventPayload**: 
 * **payloadLength**: 

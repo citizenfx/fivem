@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_GAME_POOL
 
 ```c
@@ -16,6 +17,7 @@ follows:
 ```
 
 ### Supported pools
+
 * `CPed`: Peds (including animals) and players.
 * `CObject`: Objects (props), doors, and projectiles.
 * `CNetObject`: Networked objects
@@ -23,6 +25,7 @@ follows:
 * `CPickup`: Pickups.
 
 ## Examples
+
 ```lua
 local vehiclePool = GetGamePool('CVehicle') -- Get the list of vehicles (entities) from the pool
 for i = 1, #vehiclePool do -- loop through each vehicle (entity)
@@ -33,7 +36,9 @@ end
 ```
 
 ## Parameters
+
 * **poolName**: The pool name to get a list of entities from.
 
 ## Return value
+
 An array containing entity handles for each entity in the named pool.

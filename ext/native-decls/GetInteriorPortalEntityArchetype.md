@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_PORTAL_ENTITY_ARCHETYPE
 
 ```c
@@ -26,9 +27,11 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 * **portalIndex**: Interior portal index.
 * **entityIndex**: Portal entity index.
 
 ## Return value
+
 Portal entity archetype.

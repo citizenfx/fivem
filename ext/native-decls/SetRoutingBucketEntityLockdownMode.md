@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## SET_ROUTING_BUCKET_ENTITY_LOCKDOWN_MODE
 
 ```c
@@ -19,5 +20,6 @@ Lockdown modes are:
 | `inactive` | Clients can create any entity they want.                   |
 
 ## Parameters
+
 * **bucketId**: The routing bucket ID to adjust.
 * **mode**: One of aforementioned modes.

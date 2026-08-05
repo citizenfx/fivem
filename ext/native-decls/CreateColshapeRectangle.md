@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## CREATE_COLSHAPE_RECTANGLE
 
 ```c
@@ -13,6 +14,7 @@ Creates a rotated rectangle collision shape at the specified 3D position.
 When an entity enters or leaves a collision shape, the `onColshapeEnter` and `onColshapeExit` events are triggered. Both events are called with the entity handle that triggered them and the collision shape ID.
 
 ## Parameters
+
 * **x**: Center X coordinate.
 * **y**: Center Y coordinate.
 * **z**: Center Z coordinate.
@@ -21,4 +23,5 @@ When an entity enters or leaves a collision shape, the `onColshapeEnter` and `on
 * **heading**: Rotation heading in radians.
 
 ## Return value
+
 The collision shape ID, or -1 on failure.

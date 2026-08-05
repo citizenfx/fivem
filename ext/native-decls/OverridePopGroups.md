@@ -13,9 +13,11 @@ void OVERRIDE_POP_GROUPS(char* path);
 Replaces the `popgroups` (CPopGroupList) meta file with the file in the specified path.
 
 ## Parameters
+
 * **path**: The file path to load (`popgroups`, `@resource/popgroups`), or `null` to reload the default population groups file.
 
 ## Examples
+
 ```lua
 -- fxmanifest.lua:
 file 'popgroups_dlc.xml'

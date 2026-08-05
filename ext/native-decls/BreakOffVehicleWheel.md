@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## BREAK_OFF_VEHICLE_WHEEL
 
 ```c
@@ -24,6 +25,7 @@ end
 ```
 
 ## Parameters
+
 * **vehicle**: The vehicle handle.
 * **wheelIndex**: The wheel index.
 * **leaveDebrisTrail**: Start "veh_debris_trail" ptfx.

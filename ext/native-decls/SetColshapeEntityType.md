@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## SET_COLSHAPE_ENTITY_TYPE
 
 ```c
@@ -15,6 +16,7 @@ By default every entity type is enabled, so a fresh collision shape detects all 
 The entity type is the sync (network) entity type index (tables below), not the `GET_ENTITY_TYPE` classification.
 
 ### GTA5 sync entity types
+
 | Index | Type |
 | --- | --- |
 | 0 | automobile |
@@ -33,6 +35,7 @@ The entity type is the sync (network) entity type index (tables below), not the 
 | 13 | train |
 
 ### RedM sync entity types
+
 | Index | Type |
 | --- | --- |
 | 0 | animal |
@@ -54,6 +57,7 @@ The entity type is the sync (network) entity type index (tables below), not the 
 | 21 | horse |
 
 ## Parameters
+
 * **colShapeId**: The collision shape ID.
 * **entityType**: The sync entity type index (see the tables above).
 * **value**: `true` to include this entity type in detection, `false` to exclude it.

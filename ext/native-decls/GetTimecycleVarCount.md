@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_VAR_COUNT
 
 ```c
@@ -26,4 +27,5 @@ end
 ```
 
 ## Return value
+
 The amount of available variables for timecycle modifiers.

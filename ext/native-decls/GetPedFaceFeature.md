@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_FACE_FEATURE
 
 ```c
@@ -21,8 +22,10 @@ end
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 * **index**: Face feature index
 
 ## Return value
+
 Returns ped's face feature value, or 0.0 if fails to get.

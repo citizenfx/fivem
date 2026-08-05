@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_NET_TYPE_FROM_ENTITY
 
 ```c
@@ -11,6 +12,7 @@ int GET_NET_TYPE_FROM_ENTITY(Entity entity);
 Gets the specific entity type (as an integer), which can be one of the following defined down below:
 
 #### FiveM:
+
 ```c
 enum eNetObjEntityType
 {
@@ -32,6 +34,7 @@ enum eNetObjEntityType
 ```
 
 #### RedM:
+
 ```c
 enum eNetObjEntityType
 {
@@ -69,7 +72,9 @@ enum eNetObjEntityType
 ```
 
 ## Parameters
+
 * **entity**: The entity to get the specific type of.
 
 ## Return value
+
 The specific entity type returned as an integer value or -1 if the entity is invalid.

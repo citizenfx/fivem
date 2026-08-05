@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## TRIGGER_LATENT_CLIENT_EVENT_INTERNAL
 
 ```c
@@ -11,6 +12,7 @@ void TRIGGER_LATENT_CLIENT_EVENT_INTERNAL(char* eventName, char* eventTarget, ch
 The backing function for TriggerLatentClientEvent.
 
 ## Parameters
+
 * **eventName**: 
 * **eventTarget**: 
 * **eventPayload**: 

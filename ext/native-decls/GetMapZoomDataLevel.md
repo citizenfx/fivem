@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_MAP_ZOOM_DATA_LEVEL
 
 ```c
@@ -12,6 +13,7 @@ BOOL GET_MAP_ZOOM_DATA_LEVEL(int index, float* zoomScale, float* zoomSpeed, floa
 Returns the zoom level data by index from mapzoomdata.meta file.
 
 ## Parameters
+
 * **index**: Zoom level index.
 * **zoomScale**: fZoomScale value.
 * **zoomSpeed**: fZoomSpeed value.
@@ -20,4 +22,5 @@ Returns the zoom level data by index from mapzoomdata.meta file.
 * **tilesY**: vTiles Y.
 
 ## Return value
+
 A boolean indicating TRUE if the data was received successfully.

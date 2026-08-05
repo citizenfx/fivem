@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_WAVE_QUAD_AT_COORDS
 
 ```c
@@ -19,8 +20,10 @@ local waveQuadIndex = GetWaveQuadAtCoords(currentPedPosition.x, currentPedPositi
 ```
 
 ## Parameters
+
 * **x**: The X coordinate
 * **y**: The Y coordinate
 
 ## Return value
+
 The wave quad index at the given position. Returns -1 if there isn't any there.

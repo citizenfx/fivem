@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_PEER_STATISTICS
 
 ```c
@@ -39,15 +40,17 @@ enum PeerStatistics
 These statistics only update once every 10 seconds.
 
 ## Parameters
+
 * **playerSrc**: The player to get the stats of
 * **peerStatistic**: The statistic to get, this will error if its out of range
 
 ## Return value
+
 See `ENetStatisticType` for what this will return.
 
 ## Examples
-```js
 
+```js
 setInterval(() => {
 	const ENET_PACKET_LOSS_SCALE = 65536;
 

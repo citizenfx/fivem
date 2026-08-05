@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## IS_PED_COLLECTION_COMPONENT_VARIATION_VALID
 
 ```c
@@ -16,6 +17,7 @@ The local / collection relative indexing is useful because the global index may 
 Collection name and local index inside the collection can be obtained from the global index using [GET_PED_COLLECTION_NAME_FROM_DRAWABLE](#_0xD6BBA48B) and [GET_PED_COLLECTION_LOCAL_INDEX_FROM_DRAWABLE](#_0x94EB1FE4) natives.
 
 ## Parameters
+
 * **ped**: The target ped
 * **componentId**: One of the components from [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80)
 * **collection**: Name of the collection. Empty string for the base game collection. See [GET_PED_COLLECTION_NAME](#_0xFED5D83A) in order to list all available collections.
@@ -23,4 +25,5 @@ Collection name and local index inside the collection can be obtained from the g
 * **textureId**: The texture id of the drawable. Refer to [GET_NUMBER_OF_PED_COLLECTION_TEXTURE_VARIATIONS](#_0xD2C15D7).
 
 ## Return value
+
 Returns true if the component variation is valid. This may be useful for randomizing components using loops.

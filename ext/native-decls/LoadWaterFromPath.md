@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## LOAD_WATER_FROM_PATH
 
 ```c
@@ -18,8 +19,10 @@ local success = LoadWaterFromPath('my-resource-name', 'water-all-over-the-place.
 ```
 
 ## Parameters
+
 * **resourceName**: The name of the resource containing your modified water definition
 * **fileName**: The name of the file
 
 ## Return value
+
 Returns true on success.

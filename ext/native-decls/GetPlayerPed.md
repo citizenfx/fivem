@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_PED
 
 ```c
@@ -10,11 +11,12 @@ Entity GET_PLAYER_PED(char* playerSrc);
 
 Used to get the player's Ped Entity ID when a valid `playerSrc` is passed.
 
-
 ## Parameters
+
 * **playerSrc**: The player source, passed as a string.
 
 ## Return value
+
 Returns a valid Ped Entity ID if the passed `playerSrc` is valid, `0` if not.
 
 ## Examples

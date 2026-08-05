@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_VEHICLE_WHEELIE_STATE
 
 ```c
@@ -12,6 +13,7 @@ void SET_VEHICLE_WHEELIE_STATE(Vehicle vehicle, int state);
 Example script: https://pastebin.com/J6XGbkCW
 
 List of known states:
+
 ```
 1: Not wheeling.
 65: Vehicle is ready to do wheelie (burnouting).
@@ -43,5 +45,6 @@ end)
 ```
 
 ## Parameters
+
 * **vehicle**: Vehicle
 * **state**: Wheelie state

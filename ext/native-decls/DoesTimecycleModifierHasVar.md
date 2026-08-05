@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## DOES_TIMECYCLE_MODIFIER_HAS_VAR
 
 ```c
@@ -28,8 +29,10 @@ end
 ```
 
 ## Parameters
+
 * **modifierName**: The name of timecycle modifier.
 * **varName**: The name of timecycle variable.
 
 ## Return value
+
 Whether or not variable by name was found on the specified timecycle modifier.

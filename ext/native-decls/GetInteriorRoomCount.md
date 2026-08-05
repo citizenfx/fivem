@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ROOM_COUNT
 
 ```c
@@ -22,7 +23,9 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 
 ## Return value
+
 The amount of rooms in interior.

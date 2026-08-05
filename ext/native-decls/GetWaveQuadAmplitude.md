@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_WAVE_QUAD_AMPLITUDE
 
 ```c
@@ -16,7 +17,9 @@ local success, amplitude = GetWaveQuadAmplitude(1)
 ```
 
 ## Parameters
+
 * **waveQuad**: The wave quad index
 
 ## Return value
+
 Returns true on success. Amplitude is undefined on failure

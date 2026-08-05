@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_AIM_COOLDOWN
 
 ```c
@@ -14,4 +15,5 @@ Can be optionally used to hinder 'speedboosting'
 To turn off, set value to 0
 
 ## Parameters
+
 * **value**: Number of milliseconds between allowed aiming

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## DOES_PLAYER_EXIST
 
 ```c
@@ -11,6 +12,7 @@ BOOL DOES_PLAYER_EXIST(char* playerSrc);
 Returns whether or not the player exists
 
 ## Return value
+
 True if the player exists, false otherwise
 
 ## Examples
@@ -22,7 +24,6 @@ AddEventHandler("playerConnecting", function(name, setKickReason, deferrals)
     deferrals.defer()
 
     Wait(0)
-
 
     local messageIndex = 0
 

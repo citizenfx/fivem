@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_LIGHT_VOLUMETRIC_FADE_DISTANCE
 
 ```c

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## REGISTER_ROPE_DATA
 
 ```c
@@ -26,6 +27,7 @@ end
 ```
 
 ## Parameters
+
 * **numSections**:
 * **radius**:
 * **diffuseTextureName**:
@@ -39,4 +41,5 @@ end
 * **color**:
 
 ## Return value
+
 Returns a non-negative value on success, or -1 if the rope data could not be registered or an invalid argument is passed.

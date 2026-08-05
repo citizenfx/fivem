@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_VEHICLE_TYPE_RAW
 
 ```c
@@ -34,7 +35,9 @@ enum VehicleType
 ```
 
 ## Parameters
+
 * **vehicle**: The vehicle's entity handle.
 
 ## Return value
+
 Returns the vehicles model type

@@ -2,20 +2,25 @@
 ns: CFX
 apiset: shared 
 ---
+
 ## GET_ENTITY_FROM_STATE_BAG_NAME
 
 ```c
 Entity GET_ENTITY_FROM_STATE_BAG_NAME(char* bagName);
 ```
+
 Returns the entity handle for the specified state bag name. For use with [ADD_STATE_BAG_CHANGE_HANDLER](#_0x5BA35AAF).
 
 ## Parameters
+
 * **bagName**: An internal state bag ID from the argument to a state bag change handler.
 
 ## Return value
+
 The entity handle or 0 if the state bag name did not refer to an entity, or the entity does not exist.
 
 ## Examples
+
 ```js
 AddStateBagChangeHandler("blockTasks", null, async (bagName, key, value /* boolean */) => {
     let entity = GetEntityFromStateBagName(bagName);

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## OVERRIDE_REACTION_TO_VEHICLE_SIREN
 
 ```c
@@ -20,5 +21,6 @@ enum Reactions {
 ```
 
 ## Parameters
+
 * **state**: Toggle on or off
 * **reaction**: Decide how they should react

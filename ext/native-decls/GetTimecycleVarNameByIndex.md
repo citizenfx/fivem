@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_VAR_NAME_BY_INDEX
 
 ```c
@@ -26,7 +27,9 @@ end
 ```
 
 ## Parameters
+
 * **varIndex**: The index of variable.
 
 ## Return value
+
 The name of a timecycle variable.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## REMOVE_TIMECYCLE_MODIFIER
 
 ```c
@@ -16,4 +17,5 @@ RemoveTimecycleModifier(modifierName)
 ```
 
 ## Parameters
+
 * **modifierName**: The timecycle modifier name.

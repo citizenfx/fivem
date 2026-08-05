@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## SET_PLAYER_TALKING_OVERRIDE
 
 ```c
@@ -12,5 +13,6 @@ the status of default voip system. It affects on `NETWORK_IS_PLAYER_TALKING` and
 This function doesn't need to be called every frame, it works like a switcher.
 
 ## Parameters
+
 * **player**: The target player.
 * **state**: Overriding state.

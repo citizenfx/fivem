@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_COLLECTION_NAME_FROM_DRAWABLE
 
 ```c
@@ -24,9 +25,11 @@ SetPedCollectionComponentVariation(ped, 11, name, index, 0, 0)
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 * **componentId**: One of the components from [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80)
 * **drawableId**: Global drawable ID. Same as set in [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80). Global drawable ID points to drawables as if drawables from all collections for the given component are placed into one continuous array.
 
 ## Return value
+
 Name of the collection that the given global drawable ID corresponds to. Base game collection is an empty string. Returns null if Ped is not found or the global index is out of bounds.

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## CREATE_DRY_VOLUME
 
 ```c
@@ -15,6 +16,7 @@ This has no effect on waterquads, only water created from drawables and collisio
 Don't create volumes when your local ped is swimming (e.g. use IS_PED_SWIMMING in your scripts before you call this)
 
 ## Parameters
+
 * **xMin**: The min X component of the AABB volume where water does not affect the player.
 * **yMin**: The min Y component for the AABB volume.
 * **zMin**: The min Z component for the AABB volume.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## REQUEST_PLAYER_COMMERCE_SESSION
 
 ```c
@@ -14,5 +15,6 @@ Requests the specified player to buy the passed SKU. This'll pop up a prompt on 
 will open the browser prompting further purchase details.
 
 ## Parameters
+
 * **playerSrc**: The player handle
 * **skuId**: The ID of the SKU.

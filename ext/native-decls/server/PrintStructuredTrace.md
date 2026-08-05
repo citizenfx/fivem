@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## PRINT_STRUCTURED_TRACE
 
 ```c
@@ -12,4 +13,5 @@ Prints 'structured trace' data to the server `file descriptor 3` channel. This i
 server monitoring utilities.
 
 ## Parameters
+
 * **jsonString**: JSON data to submit as `payload` in the `script_structured_trace` event.

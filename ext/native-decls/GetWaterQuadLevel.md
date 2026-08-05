@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_WATER_QUAD_LEVEL
 
 ```c
@@ -18,8 +19,10 @@ local success, waterQuadLevel = GetWaterQuadLevel(0)
 ```
 
 ## Parameters
+
 * **waterQuad**: The water quad index
 * **waterQuad**: The returned water quad level
   
 ## Return value
+
 Returns true on success. Level is undefined on failure

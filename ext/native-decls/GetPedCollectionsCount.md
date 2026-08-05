@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_COLLECTIONS_COUNT
 
 ```c
@@ -26,7 +27,9 @@ end
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 
 ## Return value
+
 Number of Ped variation collections. 0 if Ped is not found.

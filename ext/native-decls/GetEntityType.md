@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_ENTITY_TYPE
 
 ```c
@@ -37,10 +38,10 @@ Gets the entity type (as an integer), which can be one of the following defined 
 
 Otherwise, a value of `0` will be returned.
 
-
-
 ## Parameters
+
 * **entity**: The entity to get the type of.
 
 ## Return value
+
 The entity type returned as an integer value.

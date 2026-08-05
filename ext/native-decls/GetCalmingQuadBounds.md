@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_CALMING_QUAD_BOUNDS
 
 ```c
@@ -16,6 +17,7 @@ local success, minX, minY, maxX, maxY = GetCalmingQuadBounds(1)
 ```
 
 ## Parameters
+
 * **waterQuad**: The calming quad index
 * **minX**: The minX coordinate
 * **minY**: The minY coordinate
@@ -23,4 +25,5 @@ local success, minX, minY, maxX, maxY = GetCalmingQuadBounds(1)
 * **maxY**: The maxY coordinate
 
 ## Return value
+
 Returns true on success. Bounds are undefined on failure

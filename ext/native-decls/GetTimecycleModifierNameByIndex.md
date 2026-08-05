@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_NAME_BY_INDEX
 
 ```c
@@ -20,7 +21,9 @@ end
 ```
 
 ## Parameters
+
 * **modifierIndex**: The timecycle modifier index.
 
 ## Return value
+
 The timecycle modifier name.

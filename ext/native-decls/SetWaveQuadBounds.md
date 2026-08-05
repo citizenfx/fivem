@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_WAVE_QUAD_BOUNDS
 
 ```c
@@ -18,6 +19,7 @@ local success = SetWaveQuadBounds(0, -5000, -5000, 5000, 5000)
 ```
 
 ## Parameters
+
 * **waveQuad**: The wave quad index
 * **minX**: The minX coordinate
 * **minY**: The minY coordinate
@@ -25,4 +27,5 @@ local success = SetWaveQuadBounds(0, -5000, -5000, 5000, 5000)
 * **maxY**: The maxY coordinate
 
 ## Return value
+
 Returns true on success.

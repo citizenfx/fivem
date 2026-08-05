@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_VEHICLE_SUSPENSION_HEIGHT
 
 ```c
@@ -16,5 +17,6 @@ Negatives values raise the car. Positive values lower the car.
 This is change is visual only. The collision of the vehicle will not move.
 
 ## Parameters
+
 * **vehicle**:
 * **newHeight**:

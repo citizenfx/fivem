@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ENTITIES_EXTENTS
 
 ```c
@@ -22,7 +23,9 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 
 ## Return value
+
 Interior entities extents.

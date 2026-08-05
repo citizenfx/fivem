@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## SET_AUDIO_SUBMIX_OUTPUT_VOLUMES
 
 ```c
@@ -14,6 +15,7 @@ Channel 5 and channel 6 are not used in voice chat but are believed to be center
 Output slot starts at 0 for the first ADD\_AUDIO\_SUBMIX\_OUTPUT call then incremented by 1 on each subsequent call.
 
 ## Parameters
+
 * **submixId**: The submix.
 * **outputSlot**: The output slot index.
 * **frontLeftVolume**: The volume for the front left channel.

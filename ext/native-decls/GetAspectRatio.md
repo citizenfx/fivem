@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: rdr3
 ---
+
 ## GET_ASPECT_RATIO
 
 ```c

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_INTERIOR_PROBE_LENGTH
 
 ```c
@@ -35,6 +36,6 @@ RegisterCommand("resetInteriorProbeLength", function()
 end)
 ```
 
-
 ## Parameters
+
 * **probeLength**: The desired probe length (0.0 - 150.0)

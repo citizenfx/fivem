@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## SET_ENTITY_ORPHAN_MODE
 
 ```c
@@ -30,5 +31,6 @@ When used on trains, this native will recursively call onto all attached carriag
 **NOTE**: When used with `KeepEntity` (2) this native only guarantees that the ***server*** will not delete the entity, client requests to delete the entity will still work perfectly fine.
 
 ## Parameters
+
 * **entity**: The entity to set the orphan mode of
 * **orphanMode**: The mode that the server should use for determining if an entity should be removed.

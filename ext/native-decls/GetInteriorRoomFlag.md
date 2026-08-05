@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ROOM_FLAG
 
 ```c
@@ -24,8 +25,10 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 * **roomIndex**: Interior room index.
 
 ## Return value
+
 Room's flag.

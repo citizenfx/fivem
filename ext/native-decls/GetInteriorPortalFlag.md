@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_PORTAL_FLAG
 
 ```c
@@ -22,8 +23,10 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 * **portalIndex**: Interior portal index.
 
 ## Return value
+
 Portal's flag.

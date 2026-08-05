@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_VEHICLE_WHEELIE_STATE
 
 ```c
@@ -10,6 +11,7 @@ int GET_VEHICLE_WHEELIE_STATE(Vehicle vehicle);
 ```
 
 List of known states:
+
 ```
 1: Not wheeling.
 65: Vehicle is ready to do wheelie (burnouting).
@@ -39,7 +41,9 @@ end)
 ```
 
 ## Parameters
+
 * **vehicle**: Vehicle
 
 ## Return value
+
 Vehicle's current wheelie state.

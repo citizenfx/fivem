@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_IDENTIFIER_BY_TYPE
 
 ```c

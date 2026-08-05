@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: rdr3
 ---
+
 ## CLEAR_DRAW_ORIGIN
 
 ```c

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## APPLY_WEATHER_CYCLES
 
 ```c
@@ -21,8 +22,10 @@ local success = SetWeatherCycleEntry(0, "XMAS", 3) and
 ```
 
 ## Parameters
+
 * **numEntries**: The number of cycle entries. Must be between 1 and 256
 * **msPerCycle**: The duration in milliseconds of each cycle. Must be between 1000 and 86400000 (24 hours)
 
 ## Return value
+
 Returns true if all parameters were valid, otherwise false.

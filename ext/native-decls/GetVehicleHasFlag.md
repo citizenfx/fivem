@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_VEHICLE_HAS_FLAG
 
 ```c
@@ -13,13 +14,16 @@ bool GET_VEHICLE_HAS_FLAG(Vehicle vehicle, int flagIndex);
 Get vehicle.meta flag by index. Useful examples include `FLAG_LAW_ENFORCEMENT` (31), `FLAG_RICH_CAR` (36), `FLAG_IS_ELECTRIC` (43), `FLAG_IS_OFFROAD_VEHICLE` (48).
 
 ## Parameters
+
 * **vehicle**: The vehicle to obtain flags for.
 * **flagIndex**: Flag index.
 
 ## Return value
+
 A boolean for whether the flag is set.
 
 ### Example
+
 ```lua
 local vehicleFlags = {
     FLAG_SMALL_WORKER = 0,

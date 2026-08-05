@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_WAVE_QUAD_DIRECTION
 
 ```c
@@ -16,9 +17,11 @@ local success, directionX, directionY = GetWaveQuadDirection(1)
 ```
 
 ## Parameters
+
 * **waveQuad**: The wave quad index
 * **directionX**: The wave quad X direction
 * **directionY**: The wave quad Y direction
 
 ## Return value
+
 Returns true on success. Direction values are undefined on failure

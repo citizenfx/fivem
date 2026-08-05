@@ -62,5 +62,4 @@ private void ShowCoordinates([FromSource]Player player) {
 
     Debug.WriteLine($"{playerCoords}");
 }
-
 ```

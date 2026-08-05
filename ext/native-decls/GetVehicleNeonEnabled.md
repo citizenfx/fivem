@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_VEHICLE_NEON_ENABLED
 
 ```c
@@ -21,13 +22,16 @@ enum neonIndex
 ```
 
 ## Parameters
+
 * **vehicle**: The vehicle to check.
 * **neonIndex**: A value from the neonIndex enum representing the neon light to check.
 
 ## Return value
+
 Returns `true` if the specified neon light is enabled, `false` otherwise.
 
 ## Examples
+
 ```lua
 local vehicle = GetVehiclePedIsIn(GetPlayerPed(1), false) -- 1 is the source here
 local isRightNeonOn = GetVehicleNeonEnabled(vehicle, 1)

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## ADD_HEALTH_CONFIG
 
 ```c
@@ -12,6 +13,7 @@ void ADD_HEALTH_CONFIG(char* configName, float defaultHealth, float defaultArmor
 Adds new health config.
 
 ## Parameters
+
 * **configName**: Name of health config. Cannot be default game health config name.
 * **defaultHealth**: Default health value.
 * **defaultArmor**: Default armor value.

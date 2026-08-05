@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_GAME_NAME
 
 ```c
@@ -20,4 +21,5 @@ Possible values:
 | `redm`       | RedM for Red Dead Redemption 2 |
 
 ## Return value
+
 The game the script environment is running in.

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## OVERRIDE_PEDS_USE_DEFAULT_DRIVE_BY_CLIPSET
 
 ```c
@@ -14,4 +15,5 @@ Allows the bypassing of default game behavior that prevents the use of [SET_PED_
 Note: This flag and the overridden clipset are not replicated values and require synchronization through user scripts. Additionally, current game behavior also restricts applying this clipset locally when in first-person mode and will require a temporary workaround.
 
 ## Parameters
+
 * **flag**: true to override, false to use default game behavior.

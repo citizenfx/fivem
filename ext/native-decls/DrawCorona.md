@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## DRAW_CORONA
 
 ```c
@@ -12,6 +13,7 @@ void DRAW_CORONA(float posX, float posY, float posZ, float size, int alpha, int 
 Allows drawing advanced light effects, known as coronas, which support flares, volumetric lighting, and customizable glow properties.
 
 ## Parameters
+
 * **posX**: The X position of the corona origin.
 * **posY**: The Y position of the corona origin.
 * **posZ**: The Z position of the corona origin.

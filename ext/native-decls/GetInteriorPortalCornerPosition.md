@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_PORTAL_CORNER_POSITION
 
 ```c
@@ -25,9 +26,11 @@ end
 ```
 
 ## Parameters
+
 * **interiorId**: The target interior.
 * **portalIndex**: Interior portal index.
 * **cornerIndex**: Portal's corner index.
 
 ## Return value
+
 Portal corner position.

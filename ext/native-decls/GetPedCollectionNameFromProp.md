@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_COLLECTION_NAME_FROM_PROP
 
 ```c
@@ -24,9 +25,11 @@ SetPedCollectionPropIndex(ped, 0, name, index, 0, false)
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 * **anchorPoint**: One of the anchor points from [SET_PED_PROP_INDEX](#_0x93376B65A266EB5F)
 * **propIndex**: Global prop index. Same as set by `drawableId` in [SET_PED_PROP_INDEX](#_0x93376B65A266EB5F). Global prop index points to prop as if props from all collections for the given component are placed into one continuous array.
 
 ## Return value
+
 Name of the collection that the given global drawable ID corresponds to. Base game collection is an empty string. Returns null if Ped is not found or the global index is out of bounds.

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: rdr3
 ---
+
 ## SET_CLIENT_CONFIG_BOOL
 
 ```c
@@ -23,5 +24,6 @@ Sets the value of a client configuration flag.
 This native allows enabling or disabling specific one-time client-side features.
 
 ## Parameters
+
 * **flagIndex**: The index of the configuration flag to set.
 * **enabled**: Whether to enable or disable the flag.

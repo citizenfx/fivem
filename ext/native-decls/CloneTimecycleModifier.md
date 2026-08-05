@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## CLONE_TIMECYCLE_MODIFIER
 
 ```c
@@ -21,8 +22,10 @@ end
 ```
 
 ## Parameters
+
 * **sourceModifierName**: The source timecycle name.
 * **clonedModifierName**: The clone timecycle name, must be unique.
 
 ## Return value
+
 The cloned timecycle modifier index, or -1 if failed.

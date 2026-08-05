@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## CANCEL_EVENT
 
 ```c

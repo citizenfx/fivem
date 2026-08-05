@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## SET_TIMECYCLE_MODIFIER_VAR
 
 ```c
@@ -28,6 +29,7 @@ end
 ```
 
 ## Parameters
+
 * **modifierName**: The name of timecycle modifier.
 * **varName**: The name of timecycle variable.
 * **value1**: The first value of variable.

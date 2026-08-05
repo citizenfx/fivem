@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## DRAW_GIZMO
 
 ```c
@@ -22,8 +23,10 @@ Matrix layout is as follows:
 - All other elements should be [0, 0, 0, 1].
 
 ## Parameters
+
 * **matrixPtr**: A mutable pointer to a 64-byte buffer of floating-point values, representing an XMFLOAT4X4 in layout.
 * **id**: A unique identifier of what the gizmo is affecting.
 
 ## Return value
+
 Whether or not the matrix was modified.

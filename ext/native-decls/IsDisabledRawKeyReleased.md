@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## IS_DISABLED_RAW_KEY_RELEASED
 
 ```c
@@ -13,12 +14,15 @@ Gets if the specified `rawKeyIndex` was released, even if the key is disabled wi
 Virtual key codes can be found [here](https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes)
 
 ## Parameters
+
 * **rawKeyIndex**: Index of raw key from keyboard.
 
 ## Return value
+
 Returns bool value of released state.
 
 ## Examples
+
 ```lua
 if IsDisabledRawKeyReleased(32) then -- KEY_SPACE
     print("Spacebar released")

@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_MAPDATA_ENTITY_MATRIX
 
 ```c
@@ -22,9 +23,11 @@ Matrix layout is as follows:
 - All other elements should be [0, 0, 0, 1].
 
 ## Parameters
+
 * **mapDataHash**: A mapdata hash from `mapDataLoaded` event.
 * **entityInternalIdx** An internal entity's index.
 * **matrixPtr**: A mutable pointer to a 64-byte buffer of floating-point values, representing an XMFLOAT4X4 in layout.
 
 ## Return value
+
 Whether or not the matrix was retrieved.

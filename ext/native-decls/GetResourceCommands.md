@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_RESOURCE_COMMANDS
 
 ```c
@@ -10,6 +11,7 @@ object GET_RESOURCE_COMMANDS(char* resource);
 
 Returns all commands registered by the specified resource.
 The data returned adheres to the following layout:
+
 ```
 [
 {
@@ -26,6 +28,7 @@ The data returned adheres to the following layout:
 ```
 
 ## Return value
+
 An object containing registered commands.
 
 ## Example

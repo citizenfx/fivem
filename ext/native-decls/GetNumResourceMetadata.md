@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_NUM_RESOURCE_METADATA
 
 ```c
@@ -12,6 +13,7 @@ Gets the amount of metadata values with the specified key existing in the specif
 See also: [Resource manifest](https://docs.fivem.net/docs/scripting-reference/resource-manifest/)
 
 ## Parameters
+
 * **resourceName**: The resource name.
 * **metadataKey**: The key to look up in the resource manifest.
 

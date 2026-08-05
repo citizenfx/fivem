@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_VEHICLE_GEAR_RATIO
 
 ```c
@@ -12,6 +13,7 @@ float GET_VEHICLE_GEAR_RATIO(Vehicle vehicle, int gear);
 Gets vehicles gear ratio on choosen gear.
 
 ## Parameters
+
 * **vehicle**: The vehicle handle.
 * **gear**: The vehicles gear you want to get.
 

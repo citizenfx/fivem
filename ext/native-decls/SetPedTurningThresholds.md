@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_PED_TURNING_THRESHOLDS
 
 ```c
@@ -35,5 +36,6 @@ You can set these values to whatever you'd like with this native, but keep in mi
 I'd personally recommend something like -135/135
 
 ## Parameters
+
 * **min**: Leftside angle on the above diagram
 * **max**: Rightside angle on the above diagram

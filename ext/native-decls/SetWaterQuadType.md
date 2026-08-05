@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_WATER_QUAD_TYPE
 
 ```c
@@ -26,8 +27,10 @@ local success = SetWaterQuadType(0, 0)
 ```
 
 ## Parameters
+
 * **waterQuad**: The water quad index
 * **type**: The water quad type
 
 ## Return value
+
 Returns true on success.

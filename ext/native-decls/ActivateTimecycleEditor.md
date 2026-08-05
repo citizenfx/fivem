@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## ACTIVATE_TIMECYCLE_EDITOR
 
 ```c

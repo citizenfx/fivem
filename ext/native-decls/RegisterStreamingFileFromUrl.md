@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## REGISTER_STREAMING_FILE_FROM_URL
 
 ```c
@@ -16,5 +17,6 @@ Registers a file from an URL as a streaming asset in the GTA streaming subsystem
 Use `IS_STREAMING_FILE_READY` to check if the asset has been registered successfully.
 
 ## Parameters
+
 * **registerAs**: The file name to register as, for example `asset.ydr`.
 * **url**: The URL to fetch the asset from.

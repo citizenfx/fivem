@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_WATER_AREA_CLIP_RECT
 
 ```c
@@ -19,6 +20,7 @@ SetWaterAreaClipRect(-4000, -4000, 4500, 8000)
 ```
 
 ## Parameters
+
 * **minX**: 
 * **minY**: 
 * **maxX**: 

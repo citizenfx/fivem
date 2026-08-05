@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_VAR_COUNT
 
 ```c
@@ -23,7 +24,9 @@ end
 ```
 
 ## Parameters
+
 * **modifierName**: The timecycle modifier name.
 
 ## Return value
+
 The amount of variables used on a specified timecycle modifier.

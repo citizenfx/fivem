@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_COLLECTION_NAME
 
 ```c
@@ -26,8 +27,10 @@ end
 ```
 
 ## Parameters
+
 * **ped**: The target ped
 * **index**: The target collection index
 
 ## Return value
+
 Name of the collection with given index. Base game collection (always stored with index 0) is an empty string. Returns null if Ped is not found or index is out of bounds.

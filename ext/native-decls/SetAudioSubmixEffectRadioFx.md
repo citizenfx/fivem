@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## SET_AUDIO_SUBMIX_EFFECT_RADIO_FX
 
 ```c
@@ -25,10 +26,12 @@ The parameter values for this effect are as follows (backticks are used to repre
 | \`o_freq_hi\` | float |  |
 
 ## Parameters
+
 * **submixId**: The submix.
 * **effectSlot**: The effect slot for the submix.
 
 ## Examples
+
 ```lua
 -- we want to change the master output
 local submix = 0
