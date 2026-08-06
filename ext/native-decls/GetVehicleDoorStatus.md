@@ -13,8 +13,8 @@ Returns the open position of the specified door on the target vehicle.
 
 ## Parameters
 
-- **vehicle**: The target vehicle.
-- **doorIndex**: Index of door to check (0-6).
+* **vehicle**: The target vehicle.
+* **doorIndex**: Index of door to check (0-6).
 
 ## Return value
 

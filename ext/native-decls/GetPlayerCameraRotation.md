@@ -13,7 +13,7 @@ Gets the current camera rotation for a specified player. This native is used ser
 
 ## Parameters
 
-- **playerSrc**: The player handle.
+* **playerSrc**: The player handle.
 
 ## Return value
 

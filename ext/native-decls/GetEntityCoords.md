@@ -15,7 +15,7 @@ See [GET_ENTITY_COORDS](#_0x3FEF770D40960D5A) for client side.
 
 ## Parameters
 
-- **entity**: The entity to get the coordinates from.
+* **entity**: The entity to get the coordinates from.
 
 ## Return value
 

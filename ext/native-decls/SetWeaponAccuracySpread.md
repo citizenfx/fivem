@@ -14,5 +14,5 @@ A setter for the accuracy spread of a weapon.
 
 ## Parameters
 
-- **weaponHash**: Weapon name hash.
-- **spread**: Accuracy spread
+* **weaponHash**: Weapon name hash.
+* **spread**: Accuracy spread

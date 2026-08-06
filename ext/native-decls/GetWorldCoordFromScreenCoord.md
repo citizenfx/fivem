@@ -34,10 +34,10 @@ end)
 
 ## Parameters
 
-- **screenX**: A screen horizontal axis coordinate (0.0 - 1.0).
-- **screenY**: A screen vertical axis coordinate (0.0 - 1.0).
-- **worldVector**: The world coord vector pointer.
-- **normalVector**: The screen normal vector pointer.
+* **screenX**: A screen horizontal axis coordinate (0.0 - 1.0).
+* **screenY**: A screen vertical axis coordinate (0.0 - 1.0).
+* **worldVector**: The world coord vector pointer.
+* **normalVector**: The screen normal vector pointer.
 
 ## Return value
 
