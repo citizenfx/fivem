@@ -11,9 +11,9 @@ object GET_ENTITIES_IN_RADIUS(float x, float y, float z, float radius, int entit
 
 ### Supported types
 
-* [1] : Peds (including animals) and players.
-* [2] : Vehicles.
-* [3] : Objects (props), doors, and projectiles.
+* `1`: Peds (including animals) and players.
+* `2`: Vehicles.
+* `3`: Objects (props), doors, and projectiles.
 
 ### Coordinates need to be send unpacked (x,y,z)
 
