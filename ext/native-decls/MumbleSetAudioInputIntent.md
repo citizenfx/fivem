@@ -13,10 +13,10 @@ Use this native to disable noise suppression and high pass filters.
 
 The possible intents for this are as follows (backticks are used to represent hashes):
 
-| Index | Description |
-|-|-|
-| \`speech\` | Default intent |
-| \`music\` | Disable noise suppression and high pass filter |
+| Index      | Description                                    |
+| ---------- | ---------------------------------------------- |
+| \`speech\` | Default intent                                 |
+| \`music\`  | Disable noise suppression and high pass filter |
 
 ## Parameters
 
