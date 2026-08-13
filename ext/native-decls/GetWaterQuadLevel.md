@@ -12,12 +12,6 @@ BOOL GET_WATER_QUAD_LEVEL(int waterQuad, float* waterQuadLevel);
 
 *level is defined as "z" in water.xml*
 
-## Examples
-
-```lua
-local success, waterQuadLevel = GetWaterQuadLevel(0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -26,3 +20,9 @@ local success, waterQuadLevel = GetWaterQuadLevel(0)
 ## Return value
 
 Returns true on success. Level is undefined on failure
+
+## Examples
+
+```lua
+local success, waterQuadLevel = GetWaterQuadLevel(0)
+```

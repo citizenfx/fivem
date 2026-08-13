@@ -12,6 +12,16 @@ void DRAW_CORONA(float posX, float posY, float posZ, float size, int alpha, int 
 
 Allows drawing advanced light effects, known as coronas, which support flares, volumetric lighting, and customizable glow properties.
 
+```cpp
+enum eCoronaFlags
+{
+    CF_HAS_DIRECTION = 2, // Only render the corona in the direction of dirX, dirY, dirZ
+    CF_NO_RENDER_UNDERWATER = 4, // Disable rendering of the corona underwater
+    CF_NO_RENDER_UNDERGROUND = 8, // This keep drawing the corona in underground zones (like tunnels)
+    CF_NO_RENDER_FLARE = 16, // Disable rendering of the corona flare
+}
+```
+
 ## Parameters
 
 * **posX**: The X position of the corona origin.
@@ -31,16 +41,6 @@ Allows drawing advanced light effects, known as coronas, which support flares, v
 * **innerAngle**: The inner angle of the corona.
 * **outerAngle**: The outer angle of the corona.
 * **flags**: The corona flags.
-
-```cpp
-enum eCoronaFlags
-{
-    CF_HAS_DIRECTION = 2, // Only render the corona in the direction of dirX, dirY, dirZ
-    CF_NO_RENDER_UNDERWATER = 4, // Disable rendering of the corona underwater
-    CF_NO_RENDER_UNDERGROUND = 8, // This keep drawing the corona in underground zones (like tunnels)
-    CF_NO_RENDER_FLARE = 16, // Disable rendering of the corona flare
-}
-```
 
 ## Examples
 

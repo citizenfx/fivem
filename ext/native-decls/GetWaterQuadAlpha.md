@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WATER_QUAD_ALPHA(int waterQuad, int* a0, int* a1, int* a2, int* a3);
 ```
 
-## Examples
-
-```lua
-local success, a0, a1, a2, a3 = GetWaterQuadAlpha(0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -27,3 +21,9 @@ local success, a0, a1, a2, a3 = GetWaterQuadAlpha(0)
 ## Return value
 
 Returns true on success. Alpha values are undefined on failure
+
+## Examples
+
+```lua
+local success, a0, a1, a2, a3 = GetWaterQuadAlpha(0)
+```

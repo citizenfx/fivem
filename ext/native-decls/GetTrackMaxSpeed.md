@@ -14,6 +14,6 @@ float GET_TRACK_MAX_SPEED(int track);
 
 * **track**: The track id (between 0 - 27)
 
-## Return Value
+## Return value
 
 The max speed of the track

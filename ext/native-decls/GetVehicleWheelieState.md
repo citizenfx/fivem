@@ -18,6 +18,14 @@ List of known states:
 129: Vehicle is doing wheelie.
 ```
 
+## Parameters
+
+* **vehicle**: Vehicle
+
+## Return value
+
+Vehicle's current wheelie state.
+
 ## Examples
 
 ```lua
@@ -39,11 +47,3 @@ Citizen.CreateThread(function()
   end
 end)
 ```
-
-## Parameters
-
-* **vehicle**: Vehicle
-
-## Return value
-
-Vehicle's current wheelie state.

@@ -24,6 +24,14 @@ follows:
 * `CVehicle`: Vehicles.
 * `CPickup`: Pickups.
 
+## Parameters
+
+* **poolName**: The pool name to get a list of entities from.
+
+## Return value
+
+An array containing entity handles for each entity in the named pool.
+
 ## Examples
 
 ```lua
@@ -34,11 +42,3 @@ for i = 1, #vehiclePool do -- loop through each vehicle (entity)
     end
 end
 ```
-
-## Parameters
-
-* **poolName**: The pool name to get a list of entities from.
-
-## Return value
-
-An array containing entity handles for each entity in the named pool.

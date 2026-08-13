@@ -10,12 +10,12 @@ game: gta5
 int GET_WAVE_QUAD_COUNT();
 ```
 
+## Return value
+
+Returns the amount of wave quads loaded.
+
 ## Examples
 
 ```lua
 local waveQuadCount = GetWaveQuadCount()
 ```
-
-## Return value
-
-Returns the amount of wave quads loaded.

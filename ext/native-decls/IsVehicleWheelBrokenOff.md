@@ -11,6 +11,13 @@ BOOL IS_VEHICLE_WHEEL_BROKEN_OFF(Vehicle vehicle, int wheelIndex);
 
 Getter for [BREAK_OFF_VEHICLE_WHEEL](?_0xA274CADB).
 
+## Parameters
+
+* **vehicle**: The vehicle handle.
+* **wheelIndex**: The wheel index.
+
+## Return value
+
 ## Examples
 
 ```lua
@@ -21,10 +28,3 @@ if DoesEntityExist(vehicle) then
   print("Is wheel 1 broken? ", isWheelBroken)
 end
 ```
-
-## Parameters
-
-* **vehicle**: The vehicle handle.
-* **wheelIndex**: The wheel index.
-
-## Return value

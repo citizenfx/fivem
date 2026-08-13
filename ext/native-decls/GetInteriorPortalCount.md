@@ -10,6 +10,14 @@ game: gta5
 int GET_INTERIOR_PORTAL_COUNT(int interiorId);
 ```
 
+## Parameters
+
+* **interiorId**: The target interior.
+
+## Return value
+
+The amount of portals in interior.
+
 ## Examples
 
 ```lua
@@ -21,11 +29,3 @@ if interiorId ~= 0 then
   print("interior " .. interiorId .. "has " .. count .. " portals")
 end
 ```
-
-## Parameters
-
-* **interiorId**: The target interior.
-
-## Return value
-
-The amount of portals in interior.

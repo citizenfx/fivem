@@ -10,6 +10,16 @@ game: gta5
 void GET_INTERIOR_PORTAL_ENTITY_ROTATION(int interiorId, int portalIndex, int entityIndex, float* rotX, float* rotY, float* rotZ, float* rotW);
 ```
 
+## Parameters
+
+* **interiorId**: The target interior.
+* **portalIndex**: Interior portal index.
+* **entityIndex**: Portal entity index.
+
+## Return value
+
+Portal entity rotation.
+
 ## Examples
 
 ```lua
@@ -25,13 +35,3 @@ if interiorId ~= 0 then
   end
 end
 ```
-
-## Parameters
-
-* **interiorId**: The target interior.
-* **portalIndex**: Interior portal index.
-* **entityIndex**: Portal entity index.
-
-## Return value
-
-Portal entity rotation.

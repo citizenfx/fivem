@@ -12,13 +12,6 @@ int GET_WAVE_QUAD_AT_COORDS(float x, float y);
 
 This native returns the index of a wave quad if the given point is inside its bounds.
 
-## Examples
-
-```lua
-local currentPedPosition = GetEntityCoords(PlayerPedId())
-local waveQuadIndex = GetWaveQuadAtCoords(currentPedPosition.x, currentPedPosition.y)
-```
-
 ## Parameters
 
 * **x**: The X coordinate
@@ -27,3 +20,10 @@ local waveQuadIndex = GetWaveQuadAtCoords(currentPedPosition.x, currentPedPositi
 ## Return value
 
 The wave quad index at the given position. Returns -1 if there isn't any there.
+
+## Examples
+
+```lua
+local currentPedPosition = GetEntityCoords(PlayerPedId())
+local waveQuadIndex = GetWaveQuadAtCoords(currentPedPosition.x, currentPedPosition.y)
+```

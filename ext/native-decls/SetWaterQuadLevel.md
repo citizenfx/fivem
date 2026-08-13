@@ -10,12 +10,6 @@ game: gta5
 BOOL SET_WATER_QUAD_LEVEL(int waterQuad, float level);
 ```
 
-## Examples
-
-```lua
-local success = SetWaterQuadLevel(0, 55.0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -24,3 +18,9 @@ local success = SetWaterQuadLevel(0, 55.0)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaterQuadLevel(0, 55.0)
+```

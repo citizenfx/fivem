@@ -20,12 +20,6 @@ Valid type definitions:
 * **3** Right triangle where the 90 degree angle is at minX, maxY
 * **4** Right triangle where the 90 degree angle is at maxY, maxY
 
-## Examples
-
-```lua
-local success = SetWaterQuadType(0, 0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -34,3 +28,9 @@ local success = SetWaterQuadType(0, 0)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaterQuadType(0, 0)
+```

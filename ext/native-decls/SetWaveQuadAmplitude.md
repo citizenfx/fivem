@@ -10,12 +10,6 @@ game: gta5
 BOOL SET_WAVE_QUAD_AMPLITUDE(int waveQuad, float amplitude);
 ```
 
-## Examples
-
-```lua
-local success = SetWaveQuadAmplitude(0, 1.0)
-```
-
 ## Parameters
 
 * **waveQuad**: The wave quad index
@@ -24,3 +18,9 @@ local success = SetWaveQuadAmplitude(0, 1.0)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaveQuadAmplitude(0, 1.0)
+```

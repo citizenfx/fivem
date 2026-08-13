@@ -19,14 +19,10 @@ Get all track nodes and their track ids within the radius of the specified coord
 
 ## Return value
 
-Returns a list of tracks and node entries: a trackNode and a trackId
+Returns a list of track ids and track nodes that are within the specified radius.
 
 The data returned adheres to the following layout:
 
 ```
 [{trackNode1, trackId1}, ..., {trackNodeN, trackIdN}]
 ```
-
-## Return value
-
-An object containing a list of track ids and track nodes that are within the specified radius.

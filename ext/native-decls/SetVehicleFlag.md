@@ -17,7 +17,7 @@ This native is a setter for [`GET_VEHICLE_HAS_FLAG`](#_0xD85C9F57).
 * **flagIndex**: Flag index.
 * **value**: `true` to enable the flag, `false` to disable it.
 
-### Example
+## Examples
 
 ```lua
 local vehicle = GetVehiclePedIsIn(PlayerPedId(), false)

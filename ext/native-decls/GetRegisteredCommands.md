@@ -31,7 +31,7 @@ The data returned adheres to the following layout:
 
 An object containing registered commands.
 
-## Example
+## Examples
 
 ```lua
 RegisterCommand("showCommands", function()

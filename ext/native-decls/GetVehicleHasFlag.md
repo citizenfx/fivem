@@ -22,7 +22,7 @@ Get vehicle.meta flag by index. Useful examples include `FLAG_LAW_ENFORCEMENT` (
 
 A boolean for whether the flag is set.
 
-### Example
+## Examples
 
 ```lua
 local vehicleFlags = {

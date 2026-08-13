@@ -9,13 +9,29 @@ apiset: shared
 object GET_ENTITIES_IN_RADIUS(float x, float y, float z, float radius, int entityType, BOOL sortByDistance, object models);
 ```
 
-### Supported types
+**Supported types:**
 
 * `1`: Peds (including animals) and players.
 * `2`: Vehicles.
 * `3`: Objects (props), doors, and projectiles.
 
-### Coordinates need to be send unpacked (x,y,z)
+Coordinates need to be send unpacked (x,y,z)
+
+## Parameters
+
+* **x**: The X coordinate.
+* **y**: The Y coordinate.
+* **z**: The Z coordinate.
+* **radius**: Max distance from coordinate to entity
+* **entityType**: Entity types see list below
+* **sortByDistance**: Sort output entites by distance from nearest to farthest
+* **models**: List of allowed models its also optional
+
+## Return value
+
+An array containing entity handles for each entity.
+
+## Examples
 
 ```lua
 -- Define the allowed model hashes
@@ -35,17 +51,3 @@ for i = 1, #entities do
     print(entity)
 end
 ```
-
-## Parameters
-
-* **x**: The X coordinate.
-* **y**: The Y coordinate.
-* **z**: The Z coordinate.
-* **radius**: Max distance from coordinate to entity
-* **entityType**: Entity types see list below
-* **sortByDistance**: Sort output entites by distance from nearest to farthest
-* **models**: List of allowed models its also optional
-
-## Return value
-
-An array containing entity handles for each entity.

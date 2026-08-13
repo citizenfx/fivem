@@ -14,13 +14,6 @@ This native returns the index of a water quad if the given point is inside its b
 
 *If you also want to check for water level, check out [`GetWaterQuadAtCoords_3d`](#_0xF8E03DB8)*
 
-## Examples
-
-```lua
-local currentPedPosition = GetEntityCoords(PlayerPedId())
-local waterQuadIndex = GetWaterQuadAtCoords(currentPedPosition.x, currentPedPosition.y)
-```
-
 ## Parameters
 
 * **x**: The X coordinate
@@ -29,3 +22,10 @@ local waterQuadIndex = GetWaterQuadAtCoords(currentPedPosition.x, currentPedPosi
 ## Return value
 
 The water quad index at the given position. Returns -1 if there isn't any there.
+
+## Examples
+
+```lua
+local currentPedPosition = GetEntityCoords(PlayerPedId())
+local waterQuadIndex = GetWaterQuadAtCoords(currentPedPosition.x, currentPedPosition.y)
+```

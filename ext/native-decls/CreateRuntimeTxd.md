@@ -11,11 +11,6 @@ long CREATE_RUNTIME_TXD(char* name);
 ```
 
 Creates a runtime texture dictionary with the specified name.
-Example:
-
-```lua
-local txd = CreateRuntimeTxd('meow')
-```
 
 ## Parameters
 
@@ -24,3 +19,9 @@ local txd = CreateRuntimeTxd('meow')
 ## Return value
 
 A handle to the runtime TXD.
+
+## Examples
+
+```lua
+local txd = CreateRuntimeTxd('meow')
+```

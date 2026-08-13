@@ -10,12 +10,6 @@ game: gta5
 BOOL SET_CALMING_QUAD_DAMPENING(int calmingQuad, float dampening);
 ```
 
-## Examples
-
-```lua
-local success = SetCalmingQuadDampening(0, 1.0)
-```
-
 ## Parameters
 
 * **calmingQuad**: The calming quad
@@ -24,3 +18,9 @@ local success = SetCalmingQuadDampening(0, 1.0)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetCalmingQuadDampening(0, 1.0)
+```

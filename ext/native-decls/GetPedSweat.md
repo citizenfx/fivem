@@ -12,12 +12,6 @@ float GET_PED_SWEAT(Ped ped);
 
 A getter for [SET_PED_SWEAT](#_0x27B0405F59637D1F).
 
-## Examples
-
-```lua
-local sweat = GetPedSweat(PlayerPedId())
-```
-
 ## Parameters
 
 * **ped**: The target ped
@@ -25,3 +19,9 @@ local sweat = GetPedSweat(PlayerPedId())
 ## Return value
 
 Returns ped's sweat.
+
+## Examples
+
+```lua
+local sweat = GetPedSweat(PlayerPedId())
+```

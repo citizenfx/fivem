@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WATER_QUAD_BOUNDS(int waterQuad, int* minX, int* minY, int* maxX, int* maxY);
 ```
 
-## Examples
-
-```lua
-local success, minX, minY, maxX, maxY = GetWaterQuadBounds(1)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -27,3 +21,9 @@ local success, minX, minY, maxX, maxY = GetWaterQuadBounds(1)
 ## Return value
 
 Returns true on success. Bounds are undefined on failure
+
+## Examples
+
+```lua
+local success, minX, minY, maxX, maxY = GetWaterQuadBounds(1)
+```

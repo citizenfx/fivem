@@ -15,12 +15,6 @@ A positive value will create the wave starting at min and rolling towards max
 A negative value will create the wave starting at max and rolling towards min
 Applying both values allows you to make diagonal waves
 
-## Examples
-
-```lua
-local success = SetWaveQuadDirection(0, 0.3, 0.1)
-```
-
 ## Parameters
 
 * **waveQuad**: The wave quad index
@@ -30,3 +24,9 @@ local success = SetWaveQuadDirection(0, 0.3, 0.1)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaveQuadDirection(0, 0.3, 0.1)
+```

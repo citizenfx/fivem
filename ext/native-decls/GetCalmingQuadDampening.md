@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_CALMING_QUAD_DAMPENING(int waterQuad, float* calmingQuadDampening);
 ```
 
-## Examples
-
-```lua
-local success, dampening = GetCalmingQuadDampening(1)
-```
-
 ## Parameters
 
 * **waterQuad**: The calming quad index
@@ -23,3 +17,9 @@ local success, dampening = GetCalmingQuadDampening(1)
 ## Return value
 
 Returns true on success. Dampening value is undefined on failure
+
+## Examples
+
+```lua
+local success, dampening = GetCalmingQuadDampening(1)
+```

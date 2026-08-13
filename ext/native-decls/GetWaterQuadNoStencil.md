@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WATER_QUAD_NO_STENCIL(int waterQuad, int* noStencil);
 ```
 
-## Examples
-
-```lua
-local success, noStencil = GetWaterQuadNoStencil(0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -23,3 +17,9 @@ local success, noStencil = GetWaterQuadNoStencil(0)
 ## Return value
 
 Returns if the given water quad has no stencil.
+
+## Examples
+
+```lua
+local success, noStencil = GetWaterQuadNoStencil(0)
+```

@@ -10,12 +10,6 @@ game: gta5
 BOOL SET_WATER_QUAD_IS_INVISIBLE(int waterQuad, BOOL isInvisible);
 ```
 
-## Examples
-
-```lua
-local success = SetWaterQuadIsInvisible(0, true)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -24,3 +18,9 @@ local success = SetWaterQuadIsInvisible(0, true)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaterQuadIsInvisible(0, true)
+```

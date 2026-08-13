@@ -12,12 +12,6 @@ BOOL SET_WATER_QUAD_BOUNDS(int waterQuad, int minX, int minY, int maxX, int maxY
 
 This native allows you to update the bounds of a specified water quad index.
 
-## Examples
-
-```lua
-local success = SetWaterQuadBounds(0, -5000.0, -5000.0, 5000.0, 5000.0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -29,3 +23,9 @@ local success = SetWaterQuadBounds(0, -5000.0, -5000.0, 5000.0, 5000.0)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetWaterQuadBounds(0, -5000.0, -5000.0, 5000.0, 5000.0)
+```

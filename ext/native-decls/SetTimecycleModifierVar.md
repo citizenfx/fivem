@@ -9,6 +9,13 @@ apiset: client
 void SET_TIMECYCLE_MODIFIER_VAR(char* modifierName, char* varName, float value1, float value2);
 ```
 
+## Parameters
+
+* **modifierName**: The name of timecycle modifier.
+* **varName**: The name of timecycle variable.
+* **value1**: The first value of variable.
+* **value2**: The second value of variable.
+
 ## Examples
 
 ```lua
@@ -27,10 +34,3 @@ else
     print(string.format("[%s] created var %s", modifierName, varName))
 end
 ```
-
-## Parameters
-
-* **modifierName**: The name of timecycle modifier.
-* **varName**: The name of timecycle variable.
-* **value1**: The first value of variable.
-* **value2**: The second value of variable.

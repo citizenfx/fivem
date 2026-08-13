@@ -16,6 +16,6 @@ Getter for [SET_TRACK_ENABLED](#_0x4B41E84C)
 
 * **track**: The track id (between 0 - 27)
 
-## Return Value
+## Return value
 
 If this track is enabled.

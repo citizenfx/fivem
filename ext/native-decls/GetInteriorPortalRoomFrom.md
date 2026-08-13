@@ -10,6 +10,15 @@ game: gta5
 int GET_INTERIOR_PORTAL_ROOM_FROM(int interiorId, int portalIndex);
 ```
 
+## Parameters
+
+* **interiorId**: The target interior.
+* **portalIndex**: Interior portal index.
+
+## Return value
+
+Portal's room FROM index.
+
 ## Examples
 
 ```lua
@@ -23,12 +32,3 @@ if interiorId ~= 0 then
   print("portal " .. roomIndex .. " room FROM is: " .. portalRoomFrom)
 end
 ```
-
-## Parameters
-
-* **interiorId**: The target interior.
-* **portalIndex**: Interior portal index.
-
-## Return value
-
-Portal's room FROM index.

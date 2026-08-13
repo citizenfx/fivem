@@ -12,6 +12,16 @@ char* GET_PED_COLLECTION_NAME_FROM_DRAWABLE(Ped ped, int componentId, int drawab
 
 Gets collection name for the given global drawable ID. Together with [GET_PED_COLLECTION_LOCAL_INDEX_FROM_DRAWABLE](#_0x94EB1FE4) is used to get collection and local index (inside the given collection) of the drawable. The collection name and index are used in functions like [SET_PED_COLLECTION_COMPONENT_VARIATION](#_0x88711BBA).
 
+## Parameters
+
+* **ped**: The target ped
+* **componentId**: One of the components from [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80)
+* **drawableId**: Global drawable ID. Same as set in [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80). Global drawable ID points to drawables as if drawables from all collections for the given component are placed into one continuous array.
+
+## Return value
+
+Name of the collection that the given global drawable ID corresponds to. Base game collection is an empty string. Returns null if Ped is not found or the global index is out of bounds.
+
 ## Examples
 
 ```lua
@@ -23,13 +33,3 @@ local index = GetPedDrawableCollectionLocalIndex(ped, 11, 17)
 -- Equivalent to SetPedComponentVariation(ped, 11, 17, 0, 0)
 SetPedCollectionComponentVariation(ped, 11, name, index, 0, 0)
 ```
-
-## Parameters
-
-* **ped**: The target ped
-* **componentId**: One of the components from [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80)
-* **drawableId**: Global drawable ID. Same as set in [SET_PED_COMPONENT_VARIATION](#_0x262B14F48D29DE80). Global drawable ID points to drawables as if drawables from all collections for the given component are placed into one continuous array.
-
-## Return value
-
-Name of the collection that the given global drawable ID corresponds to. Base game collection is an empty string. Returns null if Ped is not found or the global index is out of bounds.

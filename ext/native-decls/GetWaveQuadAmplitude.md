@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WAVE_QUAD_AMPLITUDE(int waveQuad, float* waveQuadAmplitude);
 ```
 
-## Examples
-
-```lua
-local success, amplitude = GetWaveQuadAmplitude(1)
-```
-
 ## Parameters
 
 * **waveQuad**: The wave quad index
@@ -23,3 +17,9 @@ local success, amplitude = GetWaveQuadAmplitude(1)
 ## Return value
 
 Returns true on success. Amplitude is undefined on failure
+
+## Examples
+
+```lua
+local success, amplitude = GetWaveQuadAmplitude(1)
+```

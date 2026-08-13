@@ -9,6 +9,11 @@ apiset: client
 void REMOVE_TIMECYCLE_MODIFIER_VAR(char* modifierName, char* varName);
 ```
 
+## Parameters
+
+* **modifierName**: The name of timecycle modifier.
+* **varName**: The name of timecycle variable.
+
 ## Examples
 
 ```lua
@@ -27,8 +32,3 @@ else
     print(string.format("[%s] created var %s", modifierName, varName))
 end
 ```
-
-## Parameters
-
-* **modifierName**: The name of timecycle modifier.
-* **varName**: The name of timecycle variable.

@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WATER_QUAD_IS_INVISIBLE(int waterQuad, int* isInvisible);
 ```
 
-## Examples
-
-```lua
-local success, isInvisible = GetWaterQuadIsInvisible(0)
-```
-
 ## Parameters
 
 * **waterQuad**: The water quad index
@@ -23,3 +17,9 @@ local success, isInvisible = GetWaterQuadIsInvisible(0)
 ## Return value
 
 Returns if the given water quad is invisible
+
+## Examples
+
+```lua
+local success, isInvisible = GetWaterQuadIsInvisible(0)
+```

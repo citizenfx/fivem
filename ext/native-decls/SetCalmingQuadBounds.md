@@ -10,12 +10,6 @@ game: gta5
 BOOL SET_CALMING_QUAD_BOUNDS(int waterQuad, int minX, int minY, int maxX, int maxY);
 ```
 
-## Examples
-
-```lua
-local success = SetCalmingQuadBounds(1, -500, -500, 500, 500)
-```
-
 ## Parameters
 
 * **waterQuad**: The calming quad index
@@ -27,3 +21,9 @@ local success = SetCalmingQuadBounds(1, -500, -500, 500, 500)
 ## Return value
 
 Returns true on success.
+
+## Examples
+
+```lua
+local success = SetCalmingQuadBounds(1, -500, -500, 500, 500)
+```

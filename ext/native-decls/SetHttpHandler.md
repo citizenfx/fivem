@@ -46,6 +46,10 @@ function HttpHandler(
   - **write**: Writes to the response body without sending it. Can be called multiple times.
   - **send**: Writes to the response body and then sends it along with the status code & headers, finishing the request.
 
+## Parameters
+
+* **handler**: The handler function.
+
 ## Examples
 
 ```lua
@@ -59,7 +63,3 @@ SetHttpHandler(function(request, response)
   end
 end)
 ```
-
-## Parameters
-
-* **handler**: The handler function.

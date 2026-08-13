@@ -10,12 +10,6 @@ game: gta5
 BOOL GET_WAVE_QUAD_DIRECTION(int waveQuad, float* directionX, float* directionY);
 ```
 
-## Examples
-
-```lua
-local success, directionX, directionY = GetWaveQuadDirection(1)
-```
-
 ## Parameters
 
 * **waveQuad**: The wave quad index
@@ -25,3 +19,9 @@ local success, directionX, directionY = GetWaveQuadDirection(1)
 ## Return value
 
 Returns true on success. Direction values are undefined on failure
+
+## Examples
+
+```lua
+local success, directionX, directionY = GetWaveQuadDirection(1)
+```

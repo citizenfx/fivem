@@ -12,17 +12,6 @@ BOOL GET_PED_HEAD_OVERLAY_DATA(Ped ped, int index, int* overlayValue, int* colou
 
 A getter for [SET_PED_HEAD_OVERLAY](#_0x48F44967FA05CC1E) and [_SET_PED_HEAD_OVERLAY_COLOR](#_0x497BF74A7B9CB952) natives.
 
-## Examples
-
-```lua
--- getting beard overlay data
-local success, overlayValue, colourType, firstColour, secondColour, overlayOpacity = GetPedHeadOverlayData(PlayerPedId(), 1)
-if success then
-  -- incrementing value
-  SetPedHeadOverlay(PlayerPedId(), 1, overlayValue + 1, overlayOpacity)
-end
-```
-
 ## Parameters
 
 * **ped**: The target ped
@@ -36,3 +25,14 @@ end
 ## Return value
 
 Returns ped's head overlay data.
+
+## Examples
+
+```lua
+-- getting beard overlay data
+local success, overlayValue, colourType, firstColour, secondColour, overlayOpacity = GetPedHeadOverlayData(PlayerPedId(), 1)
+if success then
+  -- incrementing value
+  SetPedHeadOverlay(PlayerPedId(), 1, overlayValue + 1, overlayOpacity)
+end
+```

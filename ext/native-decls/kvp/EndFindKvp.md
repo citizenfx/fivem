@@ -17,6 +17,6 @@ void END_FIND_KVP(int handle);
 
 None.
 
-## Example
+## Examples
 
 See [START_FIND_KVP](#_0xDD379006)

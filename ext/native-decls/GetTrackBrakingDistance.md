@@ -14,6 +14,6 @@ float GET_TRACK_BRAKING_DISTANCE(int track);
 
 * **track**: The track id (between 0 - 27)
 
-## Return Value
+## Return value
 
 The braking distance of the track. Used by trains to determine the point to slow down at when entering a station.
