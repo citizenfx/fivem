@@ -15,4 +15,4 @@ Set the vehicle's pitch bias. Only works on planes.
 ## Parameters
 
 * **vehicle**: Target vehicle.
-* **value**:  Pitch bias value.
+* **value**: Pitch bias value.

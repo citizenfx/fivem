@@ -33,7 +33,7 @@ enum eCoronaFlags
 * **green**: The green component of the marker color, on a scale from 0-255.
 * **blue**: The blue component of the marker color, on a scale from 0-255.
 * **intensity**: The intensity of the corona.
-* **zBias**: zBias slightly shifts the depth of surfaces to make sure they don’t overlap or cause visual glitches when they are very close together. The zBias value are usually in the range of 0.0 to 1.0.
+* **zBias**: zBias slightly shifts the depth of surfaces to make sure they don't overlap or cause visual glitches when they are very close together. The zBias value are usually in the range of 0.0 to 1.0.
 * **dirX**: The X direction of the corona.
 * **dirY**: The Y direction of the corona.
 * **dirZ**: The Z direction of the corona.

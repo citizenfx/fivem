@@ -14,4 +14,4 @@ Adjust the falloff parameter for an existing light, affecting how light intensit
 
 ## Parameters
 
-* **falloff**: A floating‑point value determining the rate at which light intensity diminishes with distance (must be > 0; values ≤ 0 will be clamped internally)
+* **falloff**: A floating-point value determining the rate at which light intensity diminishes with distance (must be above 0; values of 0 or less will be clamped internally)

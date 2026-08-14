@@ -14,7 +14,7 @@ This will have floating point inaccuracy.
 ## Parameters
 
 * **varName**: The console variable to get
-* **defaultValue**:  The default value to set, if none are found.
+* **defaultValue**: The default value to set, if none are found.
 
 ## Return value
 

@@ -1,7 +1,7 @@
 ---
 ns: CFX
-game: gta5
 apiset: server
+game: gta5
 ---
 
 ## GET_HELI_TAIL_ROTOR_HEALTH

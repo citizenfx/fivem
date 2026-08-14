@@ -26,7 +26,7 @@ if not vehicle then return end
 SetVehicleFlag(vehicle, 43, true) -- Set the vehicle as electric
 ```
 
-```javascript
+```js
 let vehicle = GetVehiclePedIsIn(PlayerPedId(), false);
 if (!vehicle) return;
 

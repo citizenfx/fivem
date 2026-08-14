@@ -15,4 +15,4 @@ Set the vehicle's roll bias. Only works on planes.
 ## Parameters
 
 * **vehicle**: Target vehicle.
-* **value**:  Roll bias value.
+* **value**: Roll bias value.

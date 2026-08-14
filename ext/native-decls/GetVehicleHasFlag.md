@@ -47,7 +47,7 @@ local flagsVehicle = GetVehiclePedIsIn(PlayerPedId(), false)
 print(getAllVehicleFlags)
 ```
 
-```javascript
+```js
 const VEHICLE_FLAGS = {
     FLAG_SMALL_WORKER: 0,
     FLAG_BIG: 1,

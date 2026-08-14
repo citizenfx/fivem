@@ -16,8 +16,8 @@ Set volumetric light properties for an existing light, enabling custom volumetri
 
 * **volIntensity**: Intensity of the volumetric effect
 * **volSizeScale**: Scale of the volumetric volume
-* **r**: Red channel for volumetric outer color (0–255)
-* **g**: Green channel for volumetric outer color (0–255)
-* **b**: Blue channel for volumetric outer color (0–255)
+* **r**: Red channel for volumetric outer color (0-255)
+* **g**: Green channel for volumetric outer color (0-255)
+* **b**: Blue channel for volumetric outer color (0-255)
 * **i**: Intensity (alpha) of the volumetric outer color
 * **outerExponent**: Exponent controlling falloff of the volumetric outer glow

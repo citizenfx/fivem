@@ -16,7 +16,7 @@ This function supports SDK infrastructure and is not intended to be used directl
 ## Parameters
 
 * **mapDataHash**: A mapdata hash from `mapDataLoaded` event.
-* **entityInternalIdx** An internal entity's index.
+* **entityInternalIdx**: An internal entity's index.
 
 ## Return value
 
