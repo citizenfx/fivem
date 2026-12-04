@@ -1,7 +1,7 @@
 {
   "monitor": {
-    "url": "https://github.com/citizenfx/txAdmin/releases/download/v8.1.2/monitor.zip",
-    "version": "8.1.2",
-    "sha256": "8d87dc931459fe5599ab94d4d62f8fa382e6f11bedb67a15fe1c3543d45765d5"
+    "url": "https://github.com/citizenfx/txAdmin/releases/download/v8.1.3/monitor.zip",
+    "version": "8.1.3",
+    "sha256": "425060eff5ccf04ce6855d677e22d857be75f7277015e1d8c83b7f085390b4ba"
   }
 }
