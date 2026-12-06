@@ -21,6 +21,10 @@
 #include <RelativeDevice.h>
 
 #include <VFSManager.h>
+#include <zlib.h>
+#include <filesystem>
+#include <fstream>
+#include <unordered_map>
 
 #include <PrintListener.h>
 
@@ -155,18 +159,368 @@ namespace
 	}
 }
 
+static bool IsStreamableDlcExt(const std::string& extLower)
+{
+	static const std::unordered_set<std::string> kStreamExts = {
+		".yft", ".ytd", ".ydr", ".ydd", ".ymap", ".ytyp", ".ybn",
+		".ymf", ".ynd", ".ynv", ".ycd", ".awc", ".rel", ".ypt", ".yld"
+	};
+	return kStreamExts.count(extLower) > 0;
+}
+
+static std::string MapMetaToDataFile(const std::string& filenameLower)
+{
+	static const std::unordered_map<std::string, std::string> kMetaMap = {
+		{ "handling.meta", "HANDLING_FILE" },
+		{ "vehicles.meta", "VEHICLE_METADATA_FILE" },
+		{ "carcols.meta", "CARCOLS_FILE" },
+		{ "carvariations.meta", "VEHICLE_VARIATION_FILE" },
+		{ "vehiclelayouts.meta", "VEHICLE_LAYOUTS_FILE" },
+		{ "peds.meta", "PED_METADATA_FILE" },
+		{ "dlctext.meta", "TEXTFILE_METAFILE" },
+		{ "shop_vehicle.meta", "VEHICLE_SHOP_DLC_FILE" },
+		{ "weapons.meta", "WEAPONINFO_FILE" },
+		{ "weaponanimations.meta", "WEAPON_ANIMATIONS_FILE" },
+		{ "weaponarchetypes.meta", "WEAPON_METADATA_FILE" },
+		{ "explosion.meta", "EXPLOSION_INFO_FILE" },
+		{ "ptfxassetinfo.meta", "PTFXASSETINFO_FILE" }
+	};
+	auto it = kMetaMap.find(filenameLower);
+	if (it != kMetaMap.end())
+	{
+		return it->second;
+	}
+	if (filenameLower.find("weapon") == 0 && boost::algorithm::ends_with(filenameLower, ".meta"))
+	{
+		return "WEAPONINFO_FILE";
+	}
+	return {};
+}
+
+static bool WriteBytesToDisk(const std::filesystem::path& outPath, const uint8_t* data, size_t size)
+{
+	std::error_code ec;
+	std::filesystem::create_directories(outPath.parent_path(), ec);
+	std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
+	if (!out)
+	{
+		return false;
+	}
+	out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
+	return static_cast<bool>(out);
+}
+
+static bool IsSafeRelPath(const std::string& p)
+{
+	if (p.empty() || p.find("..") != std::string::npos || p.find(':') != std::string::npos || p.find('\\') != std::string::npos || p[0] == '/')
+	{
+		return false;
+	}
+	return true;
+}
+
+static bool InflateRawZlib(const uint8_t* src, size_t srcLen, size_t dstLen, std::vector<uint8_t>& dst)
+{
+	constexpr size_t kMaxInflateBytes = 256ULL * 1024ULL * 1024ULL;
+	if (dstLen == 0 || dstLen > kMaxInflateBytes)
+	{
+		return false;
+	}
+	dst.resize(dstLen);
+	z_stream zs{};
+	zs.next_in = const_cast<Bytef*>(src);
+	zs.avail_in = static_cast<uInt>(srcLen);
+	zs.next_out = dst.data();
+	zs.avail_out = static_cast<uInt>(dstLen);
+	if (inflateInit2(&zs, -MAX_WBITS) != Z_OK)
+	{
+		return false;
+	}
+	int rc = inflate(&zs, Z_FINISH);
+	size_t actualOut = zs.total_out;
+	inflateEnd(&zs);
+	if (rc != Z_STREAM_END && rc != Z_OK)
+	{
+		return false;
+	}
+	dst.resize(actualOut);
+	return true;
+}
+
+static bool ExtractRpf7Memory(
+	const uint8_t* rpfData,
+	size_t rpfSize,
+	const std::string& relPrefix,
+	const std::filesystem::path& outBase,
+	int depth,
+	std::vector<std::pair<std::string, std::string>>& dataFiles,
+	int& streamCount,
+	int& metaCount)
+{
+	if (depth > 4 || rpfSize < 16)
+	{
+		return false;
+	}
+
+	uint32_t magic = 0, entryCount = 0, nameLen = 0, encryption = 0;
+	std::memcpy(&magic, rpfData + 0, 4);
+	std::memcpy(&entryCount, rpfData + 4, 4);
+	std::memcpy(&nameLen, rpfData + 8, 4);
+	std::memcpy(&encryption, rpfData + 12, 4);
+
+	if (magic != 0x52504637 || encryption != 0x4E45504F) // RPF7 + OPEN
+	{
+		return false;
+	}
+
+	size_t tocOffset = 16;
+	size_t namesOffset = tocOffset + static_cast<size_t>(entryCount) * 16;
+	if (entryCount == 0 || entryCount > 100000 || namesOffset > rpfSize || nameLen > rpfSize - namesOffset)
+	{
+		return false;
+	}
+
+	auto readEntry = [&](uint32_t idx, uint32_t& dw0, uint32_t& dw1, uint32_t& dw2, uint32_t& dw3)
+	{
+		const uint8_t* p = rpfData + tocOffset + static_cast<size_t>(idx) * 16;
+		std::memcpy(&dw0, p + 0, 4);
+		std::memcpy(&dw1, p + 4, 4);
+		std::memcpy(&dw2, p + 8, 4);
+		std::memcpy(&dw3, p + 12, 4);
+	};
+
+	auto getName = [&](uint32_t dw0) -> std::string
+	{
+		uint32_t off = dw0 & 0xFFFF;
+		if (off >= nameLen)
+		{
+			return {};
+		}
+		const char* s = reinterpret_cast<const char*>(rpfData + namesOffset + off);
+		size_t maxLen = nameLen - off;
+		size_t len = strnlen(s, maxLen);
+		return std::string(s, len);
+	};
+
+	std::function<void(uint32_t, const std::string&)> walkDir = [&](uint32_t dirIdx, const std::string& path)
+	{
+		if (dirIdx >= entryCount)
+		{
+			return;
+		}
+		uint32_t dw0, dw1, dw2, dw3;
+		readEntry(dirIdx, dw0, dw1, dw2, dw3);
+		for (uint32_t i = 0; i < dw3; ++i)
+		{
+			uint32_t ci = dw2 + i;
+			if (ci >= entryCount)
+			{
+				break;
+			}
+			uint32_t cdw0, cdw1, cdw2, cdw3;
+			readEntry(ci, cdw0, cdw1, cdw2, cdw3);
+			std::string name = getName(cdw0);
+			if (!IsSafeRelPath(name))
+			{
+				continue;
+			}
+			std::string childRel = path.empty() ? name : (path + "/" + name);
+
+			if ((cdw1 >> 8) == 0x7FFFFF)
+			{
+				walkDir(ci, childRel);
+				continue;
+			}
+
+			uint64_t compSize = (cdw0 >> 16) | (static_cast<uint64_t>(cdw1 & 0xFF) << 16);
+			uint64_t offset = static_cast<uint64_t>((cdw1 >> 8) & 0xFFFF) * 512ULL;
+			uint64_t uncompSize = cdw2;
+			uint64_t rawLen = (compSize > 0) ? compSize : uncompSize;
+			if (offset + rawLen > rpfSize)
+			{
+				continue;
+			}
+
+			const uint8_t* rawPtr = rpfData + offset;
+			std::vector<uint8_t> inflated;
+			const uint8_t* finalPtr = rawPtr;
+			size_t finalLen = static_cast<size_t>(rawLen);
+
+			if (compSize > 0 && uncompSize > 0)
+			{
+				if (InflateRawZlib(rawPtr, static_cast<size_t>(compSize), static_cast<size_t>(uncompSize), inflated))
+				{
+					finalPtr = inflated.data();
+					finalLen = inflated.size();
+				}
+			}
+
+			std::string lowerName = boost::algorithm::to_lower_copy(name);
+			std::string extLower = std::filesystem::path(lowerName).extension().string();
+
+			if (extLower == ".rpf")
+			{
+				ExtractRpf7Memory(finalPtr, finalLen, childRel, outBase, depth + 1, dataFiles, streamCount, metaCount);
+			}
+			else if (IsStreamableDlcExt(extLower))
+			{
+				if (WriteBytesToDisk(outBase / "stream" / name, finalPtr, finalLen))
+				{
+					++streamCount;
+				}
+			}
+			else if (extLower == ".meta" || extLower == ".dat" || extLower == ".xml")
+			{
+				if (lowerName == "content.xml" || lowerName == "setup2.xml")
+				{
+					continue;
+				}
+				std::string dataRel = "data/" + childRel;
+				if (WriteBytesToDisk(outBase / "data" / std::filesystem::path(childRel), finalPtr, finalLen))
+				{
+					++metaCount;
+					std::string dfType = MapMetaToDataFile(lowerName);
+					if (!dfType.empty())
+					{
+						dataFiles.emplace_back(dfType, dataRel);
+					}
+				}
+			}
+		}
+	};
+
+	walkDir(0, relPrefix);
+	return true;
+}
+
+static void ImportDlcPacks(const std::string& rootPath)
+{
+	namespace fs = std::filesystem;
+	std::error_code ec;
+	fs::path outGroup = fs::path(rootPath) / "resources" / "[dlcpacks]";
+
+	const std::vector<fs::path> dlcRoots = {
+		fs::path(rootPath) / "dlcpacks",
+		fs::path(rootPath) / "client_packages" / "dlcpacks",
+	};
+
+	if (!fs::exists(dlcRoots[0], ec) && !fs::exists(dlcRoots[1], ec))
+	{
+		fs::create_directories(dlcRoots[0], ec);
+		return;
+	}
+
+	for (const auto& dlcRoot : dlcRoots)
+	{
+		if (!fs::exists(dlcRoot, ec))
+		{
+			continue;
+		}
+
+		for (const auto& dirEntry : fs::directory_iterator(dlcRoot, ec))
+	{
+		if (!dirEntry.is_directory(ec))
+		{
+			continue;
+		}
+
+		std::string packName = dirEntry.path().filename().string();
+		fs::path rpfPath;
+		for (const auto& f : fs::directory_iterator(dirEntry.path(), ec))
+		{
+			if (f.is_regular_file(ec) && boost::iequals(f.path().filename().string(), "dlc.rpf"))
+			{
+				rpfPath = f.path();
+				break;
+			}
+		}
+
+		if (rpfPath.empty())
+		{
+			continue;
+		}
+
+		auto fileSize = fs::file_size(rpfPath, ec);
+		auto mtime = fs::last_write_time(rpfPath, ec).time_since_epoch().count();
+		std::string stamp = fmt::sprintf("%llu:%lld", static_cast<unsigned long long>(fileSize), static_cast<long long>(mtime));
+
+		fs::path resDir = outGroup / packName;
+		fs::path stampPath = resDir / ".dlcpack_stamp";
+		if (fs::exists(stampPath, ec) && fs::exists(resDir / "fxmanifest.lua", ec))
+		{
+			std::ifstream in(stampPath);
+			std::string existing;
+			std::getline(in, existing);
+			if (existing == stamp)
+			{
+				continue;
+			}
+		}
+
+		std::ifstream rpfFile(rpfPath, std::ios::binary | std::ios::ate);
+		if (!rpfFile)
+		{
+			continue;
+		}
+		std::streamsize sz = rpfFile.tellg();
+		rpfFile.seekg(0, std::ios::beg);
+		std::vector<uint8_t> rpfBuf(static_cast<size_t>(sz));
+		if (sz <= 0 || !rpfFile.read(reinterpret_cast<char*>(rpfBuf.data()), sz))
+		{
+			continue;
+		}
+
+		fs::remove_all(resDir, ec);
+		fs::create_directories(resDir, ec);
+
+		std::vector<std::pair<std::string, std::string>> dataFiles;
+		int streamCount = 0;
+		int metaCount = 0;
+		if (!ExtractRpf7Memory(rpfBuf.data(), rpfBuf.size(), "", resDir, 0, dataFiles, streamCount, metaCount))
+		{
+			console::PrintWarning("dlcpacks", "Failed to open %s (ensure unencrypted RPF7 / OPEN format).\n", rpfPath.string());
+			continue;
+		}
+
+		std::ofstream manifest(resDir / "fxmanifest.lua", std::ios::trunc);
+		manifest << "fx_version 'cerulean'\n";
+		manifest << "game 'gta5'\n\n";
+		if (metaCount > 0)
+		{
+			manifest << "files {\n    'data/**/*'\n}\n\n";
+		}
+		for (const auto& df : dataFiles)
+		{
+			manifest << "data_file '" << df.first << "' '" << df.second << "'\n";
+		}
+		manifest.close();
+
+		std::ofstream stampOut(stampPath, std::ios::trunc);
+		stampOut << stamp << "\n";
+
+		console::Printf("dlcpacks", "^2Imported dlc.rpf '%s' (%d stream files, %d meta files).^7\n", packName, streamCount, metaCount);
+		}
+	}
+}
+
 static void ScanResources(fx::ServerInstanceBase* instance)
 {
+	ImportDlcPacks(instance->GetRootPath());
 	auto resMan = instance->GetComponent<fx::ResourceManager>();
 	auto serverResourceList = resMan->GetComponent<fx::resources::ServerResourceList>();
 
 	std::string resourceRoot(instance->GetRootPath() + "/resources/");
+	std::string packagesRoot(instance->GetRootPath() + "/packages/");
 	std::string systemResourceRoot(g_citizenDir->GetValue() + "/system_resources/");
 
 	console::Printf("resources", "^2Scanning resources.^7\n");
 
 	fx::resources::ScanResult result;
 	serverResourceList->ScanResources(resourceRoot, &result);
+	if (std::filesystem::exists(packagesRoot))
+	{
+		serverResourceList->ScanResources(packagesRoot, &result);
+	}
 	serverResourceList->ScanResources(systemResourceRoot, &result);
 
 	int errorCount = 0, warningCount = 0;

@@ -25,6 +25,98 @@
 #include <mmsystem.h>
 #endif
 
+#include <rapidjson/document.h>
+#include <sstream>
+#include <boost/algorithm/string/predicate.hpp>
+
+static std::string TranslateConfJsonToCfg(const std::string& path, const std::vector<uint8_t>& data)
+{
+	std::string raw(reinterpret_cast<const char*>(data.data()), data.size());
+	if (!boost::algorithm::iends_with(path, ".json"))
+	{
+		return raw + "\n";
+	}
+
+	rapidjson::Document doc;
+	doc.Parse(raw.c_str(), raw.size());
+	if (doc.HasParseError() || !doc.IsObject())
+	{
+		console::PrintWarning("cmd", "Failed to parse JSON config: %s\n", path.c_str());
+		return "\n";
+	}
+
+	std::string bind = (doc.HasMember("bind") && doc["bind"].IsString()) ? doc["bind"].GetString() : "0.0.0.0";
+	int port = (doc.HasMember("port") && doc["port"].IsInt()) ? doc["port"].GetInt() : 777;
+	int maxplayers = (doc.HasMember("maxplayers") && doc["maxplayers"].IsInt()) ? doc["maxplayers"].GetInt() : 128;
+	std::string name = (doc.HasMember("name") && doc["name"].IsString()) ? doc["name"].GetString() : "GhostMP";
+	std::string gamemode = (doc.HasMember("gamemode") && doc["gamemode"].IsString()) ? doc["gamemode"].GetString() : "freeroam";
+	std::string lang = (doc.HasMember("language") && doc["language"].IsString()) ? doc["language"].GetString() : "ru";
+	int build = (doc.HasMember("enforceGameBuild") && doc["enforceGameBuild"].IsInt()) ? doc["enforceGameBuild"].GetInt() : 3258;
+	bool announce = (doc.HasMember("announce") && doc["announce"].IsBool()) ? doc["announce"].GetBool() : true;
+
+	std::ostringstream out;
+	out << "endpoint_add_tcp \"" << bind << ":" << port << "\"\n";
+	out << "endpoint_add_udp \"" << bind << ":" << port << "\"\n";
+	out << "sv_maxclients " << maxplayers << "\n";
+	out << "sv_hostname \"" << name << "\"\n";
+	out << "sets sv_projectName \"" << name << "\"\n";
+	out << "sets sv_projectDesc \"" << gamemode << "\"\n";
+	out << "sets locale \"" << lang << "\"\n";
+	out << "sv_enforceGameBuild " << build << "\n";
+	out << "sv_lan true\n";
+	if (!announce)
+	{
+		out << "sv_master1 \"\"\n";
+	}
+	if (doc.HasMember("stream-distance") && doc["stream-distance"].IsNumber())
+	{
+		out << "set ghostmp_streamDistance " << doc["stream-distance"].GetDouble() << "\n";
+	}
+	out << "ensure ghostmp-chat\n";
+	out << "ensure ghostmp-base\n";
+
+	std::error_code ec;
+	if (std::filesystem::exists("packages", ec))
+	{
+		for (const auto& entry : std::filesystem::directory_iterator("packages", ec))
+		{
+			if (entry.is_directory(ec))
+			{
+				std::string pkgName = entry.path().filename().string();
+				if (!pkgName.empty() && pkgName[0] != '[' && pkgName[0] != '.')
+				{
+					out << "ensure " << pkgName << "\n";
+				}
+			}
+		}
+	}
+	if (std::filesystem::exists("resources/[dlcpacks]", ec))
+	{
+		for (const auto& entry : std::filesystem::directory_iterator("resources/[dlcpacks]", ec))
+		{
+			if (entry.is_directory(ec))
+			{
+				std::string dlcName = entry.path().filename().string();
+				if (!dlcName.empty() && dlcName[0] != '.')
+				{
+					out << "ensure " << dlcName << "\n";
+				}
+			}
+		}
+	}
+	if (doc.HasMember("packages") && doc["packages"].IsArray())
+	{
+		for (const auto& item : doc["packages"].GetArray())
+		{
+			if (item.IsString())
+			{
+				out << "ensure " << item.GetString() << "\n";
+			}
+		}
+	}
+	return out.str();
+}
+
 // a list of variables that *need* to be used with +set (to automatically pre-parse from a config script)
 static std::set<std::string, console::IgnoreCaseLess> setList =
 {
@@ -66,11 +158,11 @@ namespace fx
 			}
 
 			std::vector<uint8_t> data = stream->ReadToEnd();
-			data.push_back('\n'); // add a newline at the end
+			std::string cfgText = TranslateConfJsonToCfg(path, data);
 
 			auto consoleCtx = GetComponent<console::Context>();
 
-			consoleCtx->AddToBuffer(std::string(reinterpret_cast<char*>(&data[0]), data.size()));
+			consoleCtx->AddToBuffer(cfgText);
 			consoleCtx->ExecuteBuffer();
 		});
 
@@ -181,6 +273,22 @@ namespace fx
 					}
 				}
 
+				std::string autoJsonConf;
+				if (execList.empty())
+				{
+					std::error_code ec;
+					if (std::filesystem::exists("conf.json", ec))
+					{
+						autoJsonConf = "conf.json";
+						execList.push(autoJsonConf);
+					}
+					else if (std::filesystem::exists("config.json", ec))
+					{
+						autoJsonConf = "config.json";
+						execList.push(autoJsonConf);
+					}
+				}
+
 				while (!execList.empty())
 				{
 					auto e = execList.front();
@@ -199,9 +307,9 @@ namespace fx
 					}
 
 					std::vector<uint8_t> data = stream->ReadToEnd();
-					data.push_back('\n'); // add a newline at the end
+					std::string cfgText = TranslateConfJsonToCfg(e, data);
 
-					execContext->AddToBuffer(std::string(reinterpret_cast<char*>(&data[0]), data.size()));
+					execContext->AddToBuffer(cfgText);
 					execContext->ExecuteBuffer();
 				}
 
@@ -247,9 +355,27 @@ namespace fx
 
 				consoleCtx->GetVariableManager()->ShouldSuppressReadOnlyWarning(true);
 
+				bool hasExec = false;
 				for (const auto& bit : optionParser->GetArguments())
 				{
+					if (bit.Count() > 0 && boost::iequals(bit.Get(0), "exec"))
+					{
+						hasExec = true;
+					}
 					consoleCtx->ExecuteSingleCommandDirect(bit);
+				}
+
+				if (!hasExec)
+				{
+					std::error_code ec;
+					if (std::filesystem::exists("conf.json", ec))
+					{
+						consoleCtx->ExecuteSingleCommandDirect(ProgramArguments{ "exec", "conf.json" });
+					}
+					else if (std::filesystem::exists("config.json", ec))
+					{
+						consoleCtx->ExecuteSingleCommandDirect(ProgramArguments{ "exec", "config.json" });
+					}
 				}
 
 				consoleCtx->GetVariableManager()->ShouldSuppressReadOnlyWarning(false);

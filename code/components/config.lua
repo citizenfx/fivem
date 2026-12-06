@@ -18,6 +18,7 @@ if _OPTIONS['game'] == 'server' then
 	component 'citizen-scripting-mono'
 	component 'citizen-scripting-mono-v2'
 	component 'citizen-scripting-node'
+	component 'ghost-scripting-primjs'
 	component 'citizen-server-instance'
 	component 'citizen-server-impl'
 	component 'citizen-server-state-fivesv'
@@ -63,8 +64,11 @@ else
 
 	component 'legitimacy'
 
+	-- GhostMP: PrimJS owns client-side .js (ghost-scripting-js). v8client dropped
+	-- so there's no second runtime claiming .js. v8node/v8-12.4 stay (Node tooling).
+	component 'ghost-scripting-js'
+
 	if _OPTIONS['game'] ~= 'ny' then
-		component 'citizen-scripting-v8client'
 		component 'citizen-scripting-v8node'
 
 		component 'citizen-scripting-v8-v12.4'

@@ -14,8 +14,8 @@
 #include <CfxState.h>
 
 #ifdef GTA_FIVE
-#define DEFAULT_APP_ID "1473308775258525930"
-#define DEFAULT_APP_ASSET "fivem_large"
+#define DEFAULT_APP_ID "1466130084623814907"
+#define DEFAULT_APP_ASSET "ghost_large"
 #elif defined(IS_RDR3)
 #define DEFAULT_APP_ID "1473627077826576454"
 #define DEFAULT_APP_ASSET "redm_large"

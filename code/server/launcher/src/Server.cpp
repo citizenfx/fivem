@@ -9,6 +9,7 @@
 
 #include <ComponentLoader.h>
 #include <Server.h>
+#include <TokenGate.h>
 
 #include <cfx_version.h>
 
@@ -25,6 +26,7 @@ public:
 DECLARE_INSTANCE_TYPE(ServerMain);
 
 #include <sstream>
+#include <filesystem>
 
 #include <boost/algorithm/string/replace.hpp>
 
@@ -59,18 +61,23 @@ namespace fx
 
 		if (argStr.find("\"+exec\" ") == std::string::npos)
 		{
-			compName = "citizen:server:monitor";
+			std::error_code ec;
+			if (std::filesystem::exists("conf.json", ec) || std::filesystem::exists("config.json", ec) || std::filesystem::exists("server.cfg", ec))
+			{
+				compName = "citizen:server:main";
+			}
+			else
+			{
+				compName = "citizen:server:monitor";
+			}
 		}
 
 		if ((argStr.find("\"--version\"") != std::string::npos &&
 			argStr.find("\"--start-node\"") == std::string::npos) ||
 			argStr.find("\"-V\"") != std::string::npos)
 		{
-			fmt::printf("Cfx.re Platform Server (FXServer) %s\n", GIT_DESCRIPTION);
+			fmt::printf("GhostMP Server %s\n", GIT_DESCRIPTION);
 			fmt::printf("Build date: %s\n", __DATE__);
-			fmt::printf("\n");
-			fmt::printf("Usage restrictions apply, see <https://fivem.net/terms> for further information.\n");
-			fmt::printf("Commercial usage is not permitted without prior approval.\n");
 			return;
 		}
 
@@ -78,9 +85,7 @@ namespace fx
 			argStr.find("\"--start-node\"") == std::string::npos) ||
 			argStr.find("\"-?\"") != std::string::npos)
 		{
-			fmt::printf("Usage:\n\n\t%s <+startupargs>\n\nSee https://docs.fivem.net/ for more usage information.\n", argv[0]);
-			fmt::printf("\n");
-			fmt::printf("Now... go make something great.\n");
+			fmt::printf("Usage:\n\n\t%s [conf.json | +exec server.cfg]\n", argv[0]);
 			return;
 		}
 
@@ -91,6 +96,16 @@ namespace fx
 			compName = "citizen:server:fxdk";
 		}
 #endif
+
+		// Boot gate: banner + personal-token validation against the GhostMP
+		// cabinet. Runs before any component loads — an invalid/missing token
+		// means the process exits here, nothing else ever spins up. fxdk
+		// (the in-editor dev server) is exempt: it's a local dev tool, not a
+		// server someone could point players at.
+		if (!isFxdkMode && !fx::RunGhostBootSequence(argc, argv))
+		{
+			return;
+		}
 
 		fwRefContainer<ComponentData> serverComponent = loader->LoadComponent(compName);
 

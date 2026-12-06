@@ -7989,7 +7989,7 @@ static InitFunction initFunction([]()
 		});
 
 		g_oneSyncVar = instance->AddVariable<fx::OneSyncState>("onesync", ConVar_Internal, fx::OneSyncState::On);
-		g_oneSyncPopulation = instance->AddVariable<bool>("onesync_population", ConVar_ReadOnly, true);
+		g_oneSyncPopulation = instance->AddVariable<bool>("onesync_population", ConVar_ReadOnly, false);
 		g_oneSyncARQ = instance->AddVariable<bool>("onesync_automaticResend", ConVar_None, false);
 
 		// .. to infinity?

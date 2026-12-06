@@ -49,9 +49,9 @@ inline const wchar_t* MakeCfxSubProcess(const std::wstring& processType, const s
 	std::wstring productName;
 
 #ifdef IS_LAUNCHER
-	productName = L"CGL_";
+	productName = L"GhostMP_";
 #elif defined(GTA_FIVE)
-	productName = L"FiveM_";
+	productName = L"GhostMP_";
 #elif defined(IS_FXSERVER)
 	productName = L"FXS_";
 #elif defined(IS_RDR3)

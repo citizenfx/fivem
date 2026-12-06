@@ -352,7 +352,12 @@ static InitFunction initFunction([] ()
 		std::wstring brandingEmoji;
 		std::wstring brandName;
 
+		return;
 		if (inGame)
+		{
+			return;
+		}
+		if (false)
 		{
 			auto getDayEmoji = []
 			{

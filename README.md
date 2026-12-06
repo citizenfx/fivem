@@ -1,38 +1,35 @@
-<div align="center">
-  <img src="https://static.cfx.re/vcs-repository-logo.svg" alt="R* | Cfx" width="350"><br /><br />
+# GhostMP
 
-  [FiveM] | [RedM] | [Support]  | [Portal] | [Forum] | [Marketplace] | [Documentation] | [Discord]
-</div>
+GhostMP is a detached multiplayer platform for GTA V — a standalone client,
+server and scripting stack. Server scripts and client scripts share one
+RAGE:MP-style `mp.*` API, executed by an embedded JavaScript runtime (PrimJS).
 
-# FiveM & RedM
+## Layout
 
-This repository contains the code for the Cfx projects, among which are the following:
+- `code/` — engine: client, server, components (native + scripting).
+- `code/components/ghost-scripting-primjs` — server JS runtime (PrimJS).
+- `code/components/ghost-scripting-js` — client JS runtime.
+- `vendor/primjs` — vendored PrimJS (headers + prebuilt lib).
+- `tools/build/primjs` — PrimJS build recipe (clang-cl).
 
-- [FiveM](https://fivem.net/), a dual-purpose (SP/MP) modification framework for the PC version of Grand Theft Auto V Legacy as released by Rockstar Games.
-- [RedM](https://redm.net/), a modification framework for the PC version of Red Dead Redemption 2 as released by Rockstar Games.
-- FXServer, the server component for FiveM and RedM.
+## Building
 
-FiveM and RedM allow the creator community to host and operate large-scale community servers. Creators build their own game modes and content in a variety of scripting languages, giving players fully customized experiences to jump into.
+Windows, Visual Studio 2022 + clang-cl. Generate the solution with premake:
 
-## Getting started
+```
+cd code
+tools\ci\premake5.exe --game=server vs2022   # or --game=five for the client
+```
 
-To play, download the launcher from the [FiveM](https://fivem.net/) or [RedM](https://redm.net/) website.
+Then build with MSBuild. The PrimJS component is compiled with clang-cl — see
+`tools/build/primjs/` for the lib build and the vcxproj note.
 
-To contribute to FiveM or RedM, follow the documentation in [docs/](https://github.com/citizenfx/fivem/tree/master/docs).
+## Scripting
 
-To run your own server, get started with server hosting for [FiveM](https://fivem.net/server-hosting) or [RedM](https://redm.net/server-hosting).
+Write resources against `mp.*` (`mp.players`, `mp.events`, `mp.voice`, …). See
+the GhostMP docs for the full API.
 
-## License
+---
 
-Use of this software is subject to the [Rockstar Games Creator Platform License Agreement](https://fivem.net/terms), except for specific files that are licensed under the GNU Library General Public License. 
-
-Full details are in the [LICENSE](https://github.com/citizenfx/fivem/blob/master/LICENSE) file, and third-party components are listed in [THIRD_PARTY_NOTICES](https://github.com/citizenfx/fivem/blob/master/THIRD_PARTY_NOTICES.md).
-
-[FiveM]: https://fivem.net/
-[RedM]: https://redm.net/
-[Support]: https://support.cfx.re/
-[Portal]: https://portal.cfx.re/
-[Forum]: https://forum.cfx.re/
-[Marketplace]: https://marketplace.cfx.re/
-[Documentation]: https://docs.fivem.net/
-[Discord]: https://discord.gg/fivem
+Built on a fork of [CitizenFX/fivem](https://github.com/citizenfx/fivem).
+Upstream components retain their original licenses (`LICENSE`).

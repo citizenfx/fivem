@@ -103,7 +103,7 @@ static void PerformFileLog(const std::tuple<std::string, std::string>& pair)
 				static fwPlatformString dateStamp = fmt::sprintf(L"%04d-%02d-%02dT%02d%02d%02d", initTickCount->initTime.wYear, initTickCount->initTime.wMonth,
 					initTickCount->initTime.wDay, initTickCount->initTime.wHour, initTickCount->initTime.wMinute, initTickCount->initTime.wSecond);
 
-				static fwPlatformString* fp = new fwPlatformString(MakeRelativeCitPath(fmt::sprintf(L"logs/CitizenFX_log_%s.log", dateStamp)));
+				static fwPlatformString* fp = new fwPlatformString(MakeRelativeCitPath(fmt::sprintf(L"logs/GhostMP_log_%s.log", dateStamp)));
 
 				FILE* logFile = _wfopen(fp->c_str(), L"ab");
 
@@ -201,7 +201,7 @@ void InitLogging()
 		for (auto& f : std::filesystem::directory_iterator{ MakeRelativeCitPath(L"logs/") })
 		{
 			int year, month, day, hour, minute, second;
-			int fields = swscanf(f.path().filename().c_str(), L"CitizenFX_log_%04d-%02d-%02dT%02d%02d%02d.log", &year, &month, &day, &hour, &minute, &second);
+			int fields = swscanf(f.path().filename().c_str(), L"GhostMP_log_%04d-%02d-%02dT%02d%02d%02d.log", &year, &month, &day, &hour, &minute, &second);
 
 			if (fields == 6)
 			{

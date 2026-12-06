@@ -18,6 +18,7 @@
 #include <ShellScalingApi.h>
 
 #include <winrt/Windows.Storage.Streams.h>
+#include <winrt/Windows.UI.Xaml.Media.Imaging.h>
 
 #include <DirectXMath.h>
 #include <roapi.h>
@@ -141,20 +142,14 @@ HFONT UI_CreateScaledFont(int cHeight, int cWidth, int cEscapement, int cOrienta
 	return CreateFontIndirect(&logFont);
 }
 
-auto theme_Bg = 0x202020;
-auto theme_TitleFg = 0xABABAB;
-auto theme_SubtitleFg = 0xABABAB;
-auto theme_ProgressBg = 0x090A09;
+auto theme_Bg = 0x0B0E12;
+auto theme_TitleFg = 0xE5E7EB;
+auto theme_SubtitleFg = 0x9CA3AF;
+auto theme_ProgressBg = 0x161B22;
 #if defined(GTA_FIVE)
-auto theme_ProgressFg = 0x66AD43;
+auto theme_ProgressFg = 0xF97316;
 auto theme_Icon = LR"(
-<Viewbox Height="150" Margin="0,0,0,60" VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-	<Path
-		Data="M37.97 86.09L108.57 15.84L113.3 30.07L28.37 114.9L37.97 86.09ZM106.1 8.42L103.3 0H71.84C68.74 0 66 1.97 65.03 4.91L42.9 71.31L106.1 8.42ZM18.48 144.56L0 200H40.41L73.07 90.04L18.48 144.56ZM118.25 44.92L91.49 71.65L129.41 200H169.85L118.25 44.92Z" Stretch="Fill"
-		Fill="#66AD43"
-	>
-	</Path>
-</Viewbox>
+<Image x:Name="GhostLogoImg" Height="175" Margin="0,0,0,50" VerticalAlignment="Center" HorizontalAlignment="Center" Stretch="Uniform" />
 )";
 #else
 auto theme_ProgressFg = 0xD80D0D;
@@ -1106,6 +1101,30 @@ void UI_CreateWindow()
 		ten->topStatic = ui.FindName(L"static1").as<winrt::Windows::UI::Xaml::Controls::TextBlock>();
 		ten->bottomStatic = ui.FindName(L"static2").as<winrt::Windows::UI::Xaml::Controls::TextBlock>();
 		ten->progressBar = ui.FindName(L"progressBar").as<winrt::Windows::UI::Xaml::Controls::ProgressBar>();
+
+		if (auto logoImg = ui.FindName(L"GhostLogoImg").try_as<winrt::Windows::UI::Xaml::Controls::Image>())
+		{
+			if (HRSRC hRes = FindResourceW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDM_BACKDROP), L"MEOW"))
+			{
+				DWORD sz = SizeofResource(GetModuleHandleW(nullptr), hRes);
+				HGLOBAL hMem = LoadResource(GetModuleHandleW(nullptr), hRes);
+				const uint8_t* ptr = static_cast<const uint8_t*>(LockResource(hMem));
+				if (ptr && sz > 0)
+				{
+					winrt::Windows::Storage::Streams::InMemoryRandomAccessStream stream;
+					winrt::Windows::Storage::Streams::DataWriter writer(stream.GetOutputStreamAt(0));
+					writer.WriteBytes(winrt::array_view<const uint8_t>(ptr, ptr + sz));
+					writer.StoreAsync().get();
+					writer.FlushAsync().get();
+					writer.DetachStream();
+					stream.Seek(0);
+
+					winrt::Windows::UI::Xaml::Media::Imaging::BitmapImage bmp;
+					bmp.SetSource(stream);
+					logoImg.Source(bmp);
+				}
+			}
+		}
 
 		ten->uiSource.Content(ui);
 

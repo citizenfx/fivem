@@ -101,11 +101,9 @@ static void CreateUninstallEntryIfNeeded()
 
 	setUninstallString(L"DisplayName", PRODUCT_NAME);
 	setUninstallString(L"DisplayIcon", filename + std::wstring(L",0"));
-	setUninstallString(L"HelpLink", L"https://cfx.re/");
 	setUninstallString(L"InstallLocation", GetRootPath());
-	setUninstallString(L"Publisher", L"Cfx.re");
+	setUninstallString(L"Publisher", L"GhostMP");
 	setUninstallString(L"UninstallString", fmt::sprintf(L"\"%s\" -uninstall app", filename));
-	setUninstallString(L"URLInfoAbout", L"https://cfx.re/");
 	setUninstallDword(L"NoModify", 1);
 	setUninstallDword(L"NoRepair", 1);
 }
@@ -234,10 +232,7 @@ bool Install_PerformInstallation()
 		DeleteFileW((rootPath + L"\\" PRODUCT_NAME L".app\\content_index.xml").c_str());
 
 		// hand off to the actual game
-		if (!doHandoff())
-		{
-			MessageBox(nullptr, PRODUCT_NAME L" is already installed. You should launch it through the shortcut in the Start menu.", PRODUCT_NAME, MB_OK | MB_ICONINFORMATION);
-		}
+		doHandoff();
 
 		return true;
 	}
@@ -261,7 +256,7 @@ bool Install_PerformInstallation()
 		if (SUCCEEDED(hr))
 		{
 			shellLink->SetPath(targetExePath.c_str());
-			shellLink->SetDescription(PRODUCT_NAME L" is a modification framework based on the Cfx.re platform");
+			shellLink->SetDescription(PRODUCT_NAME L" multiplayer client");
 			shellLink->SetIconLocation(targetExePath.c_str(), 0);
 			
 			SetAumid(shellLink);
@@ -374,9 +369,6 @@ void Install_RunPostInstall()
 	wcsrchr(exePath, L'\\')[0] = L'\0';
 
 	std::initializer_list<std::tuple<std::wstring, std::wstring, int, std::wstring>> links = {
-#ifdef GTA_FIVE
-		{ L" - Cfx.re Development Kit (FxDK)", L"-fxdk", -203, L"CitizenFX.FiveM.SDK" },
-#endif
 	};
 
 	for (auto& link : links)
@@ -433,7 +425,8 @@ void Install_RunPostInstall()
 	}
 
 	CreateUninstallEntryIfNeeded();
-	WriteVisualElementsManifest();
+	// GhostMP: skip creating *.VisualElementsManifest.xml next to GhostMP.exe
+	// WriteVisualElementsManifest();
 
 	// set the 'application data' name/path
 	if (MakeRelativeCitPath(L"").find(L".app") != std::string::npos)

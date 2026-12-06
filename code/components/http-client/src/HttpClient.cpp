@@ -507,6 +507,20 @@ static size_t CurlHeaderInfo(char* buffer, size_t size, size_t nitems, void* use
 	return size * nitems;
 }
 
+static bool IsBlockedCfxUrl(const std::string& url)
+{
+	auto lower = boost::algorithm::to_lower_copy(url);
+	return lower.find("servers-frontend.fivem.net") != std::string::npos ||
+		lower.find("frontend.cfx.re") != std::string::npos ||
+		lower.find("policy-live.fivem.net") != std::string::npos ||
+		lower.find("changelogs-live.fivem.net") != std::string::npos ||
+		lower.find("runtime.fivem.net") != std::string::npos ||
+		lower.find("lambda.fivem.net") != std::string::npos ||
+		lower.find("metrics.fivem.net") != std::string::npos ||
+		lower.find("sentry.fivem.net") != std::string::npos ||
+		lower.find("status.cfx.re") != std::string::npos;
+}
+
 static std::shared_ptr<CurlData> SetupCURLHandle(const std::unique_ptr<HttpClientImpl>& impl, const std::string& url, const HttpRequestOptions& options)
 {
 	if (boost::algorithm::to_lower_copy(url).find("file://") == 0)
@@ -514,10 +528,12 @@ static std::shared_ptr<CurlData> SetupCURLHandle(const std::unique_ptr<HttpClien
 		FatalError("Invalid URL in HttpClient\nHit a file:// URL in HttpClient (%s). Please report this somewhere.", url);
 	}
 
+	std::string effectiveUrl = IsBlockedCfxUrl(url) ? "http://127.0.0.1:0/ghost-blocked" : url;
+
 	auto curlHandle = curl_easy_init();
 
 	auto curlData = std::make_shared<CurlData>();
-	curlData->url = url;
+	curlData->url = effectiveUrl;
 	curlData->progressCallback = options.progressCallback;
 	curlData->curlHandle = curlHandle;
 	curlData->impl = impl.get();

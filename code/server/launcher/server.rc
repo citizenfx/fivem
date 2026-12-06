@@ -44,13 +44,13 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "Cfx.re"
-			VALUE "FileDescription", "Cfx.re Platform Server (FXServer)"
+            VALUE "CompanyName", "GhostMP"
+			VALUE "FileDescription", "GhostMP Server"
             VALUE "FileVersion", "1.0.0.0"
-            VALUE "InternalName", "Citizen"
-            VALUE "LegalCopyright", "(C) 2017-2020 Cfx.re"
-            VALUE "OriginalFilename", "FXServer.exe"
-            VALUE "ProductName", "CitizenFX"
+            VALUE "InternalName", "GhostMP"
+            VALUE "LegalCopyright", "(C) 2026 GhostMP"
+            VALUE "OriginalFilename", "GhostMPServer.exe"
+            VALUE "ProductName", "GhostMP"
             VALUE "ProductVersion", "1.0.0.0"
         END
     END

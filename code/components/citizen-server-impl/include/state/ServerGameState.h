@@ -1708,7 +1708,7 @@ private:
 	struct RoutingBucketMetaData
 	{
 		std::optional<EntityLockdownMode> lockdownMode;
-		bool noPopulation = false;
+		bool noPopulation = true;
 	};
 
 	std::map<int, RoutingBucketMetaData> m_routingData;

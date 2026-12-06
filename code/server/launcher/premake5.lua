@@ -32,4 +32,7 @@
 		pchsource "src/StdInc.cpp"
 		pchheader "StdInc.h"
 
-		targetname "FXServer"
+		-- Short, clean name for what ships to server owners — not a three-word
+		-- mash. Client already took "GhostMP.exe"; this distinguishes the
+		-- server binary without tacking a third word on.
+		targetname "GhostServer"

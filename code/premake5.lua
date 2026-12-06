@@ -176,7 +176,10 @@ workspace "CitizenMP"
 
 		buildoptions { '/Zc:preprocessor' }
 
-		systemversion '10.0.22000.0'
+		-- GhostMP: pinned SDK 10.0.22000.0 isn't installed on every dev
+		-- machine; 26100 is what Windows 11 24H2+ ships with the current
+		-- Visual Studio installer, and is backward-compatible for our use.
+		systemversion '10.0.26100.0'
 	else
 		vectorextensions 'SSSE3'
 	end

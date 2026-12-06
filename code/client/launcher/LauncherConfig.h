@@ -24,10 +24,10 @@
 #define GAME_EXECUTABLE L"MaxPayne3.exe"
 #elif defined(GTA_FIVE)
 #define PRODUCT_ID CfxState::ProductID::FIVEM
-#define PRODUCT_NAME L"FiveM"
+#define PRODUCT_NAME L"GhostMP"
 #define GAME_EXECUTABLE L"GTA5.exe"
-#define CONTENT_NAME "fivereborn"
-#define LINK_PROTOCOL L"fivem"
+#define CONTENT_NAME "benz"
+#define LINK_PROTOCOL L"benz"
 #elif defined(IS_RDR3)
 #define PRODUCT_ID CfxState::ProductID::REDM
 #define PRODUCT_NAME L"RedM"

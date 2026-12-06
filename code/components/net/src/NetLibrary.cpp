@@ -368,9 +368,9 @@ void NetLibrary::ProcessOOB(const NetAddress& from, const char* oob, size_t leng
 #ifndef IS_RDR3
 				SetWindowText(CoreGetGameWindow(), va(
 #ifdef GTA_FIVE
-					L"FiveM® by Cfx.re"
+					L"GhostMP"
 #elif defined(IS_RDR3)
-					L"RedM® by Cfx.re"
+					L"GhostMP RDR"
 #endif
 					L" - %s", ToWide(cleaned)));
 #endif
@@ -1452,71 +1452,12 @@ concurrency::task<void> NetLibrary::ConnectToServer(const std::string& rootUrl)
 											{
 											}
 
-											m_httpClient->DoGetRequest(fmt::sprintf("%sapi/policy/%s", POLICY_LIVE_ENDPOINT, val), [=](bool success, const char* data, size_t size)
-											{
-												std::string fact;
-
-												// process policy response
-												if (success)
-												{
-													try
-													{
-														json doc = json::parse(data, data + size);
-
-														if (doc.is_array())
-														{
-															for (auto& entry : doc)
-															{
-																if (entry.is_string())
-																{
-																	policies.insert(entry.get<std::string>());
-																}
-															}
-														}
-														else
-														{
-															fact = "Parsing policy failed (2).";
-														}
-													}
-													catch (const std::exception& e)
-													{
-														trace("Policy parsing failed. %s\n", e.what());
-														fact = "Parsing policy failed.";
-													}
-												}
-												else
-												{
-													trace("Policy request failed. %s\n", std::string{ data, size });
-													fact = "Requesting policy failed.";
-												}
-
-												// check 1s policy
-												if (Instance<ICoreGameInit>::Get()->OneSyncEnabled && !onesyncType.empty())
-												{
-													if (policies.find(onesyncType) == policies.end())
-													{
-														if (!fact.empty())
-														{
-															OnConnectionError(fmt::sprintf("Could not check server feature policy. %s", fact), json::object({
-																																							{ "fault", "cfx" },
-																																							{ "status", true },
-																																							{ "action", "#ErrorAction_TryAgainCheckStatus" },
-																																							})
-																																			   .dump());
-
-															m_connectionState = CS_IDLE;
-
-															return;
-														}
-
-														oneSyncPolicyFailure();
-														return;
-													}
-												}
-
-												policySuccess();
-											});
-
+											// GhostMP: decentralized OneSync policy — always allow without hitting policy-live.fivem.net
+											policies.insert("onesync");
+											policies.insert("onesync_plus");
+											policies.insert("onesync_big");
+											policies.insert("onesync_lh");
+											policySuccess();
 											return;
 										}
 									}
@@ -1858,11 +1799,9 @@ concurrency::task<void> NetLibrary::ConnectToServer(const std::string& rootUrl)
 				}
 			};
 
-			if (cfx::legitimacy::IsSteamLinked() || !enforceSteamAuth)
-			{
-				interceptConnection();
-				return;
-			}
+			// GhostMP: skip Steam linking modal; local/peer auth handles identity
+			interceptConnection();
+			return;
 
 			auto isStale = [this, connectionAttempt]()
 			{

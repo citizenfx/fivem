@@ -31,12 +31,22 @@ fwPlatformString GetAbsoluteCitPath()
 		// is this a new install, if so, migrate to subdirectory-based Citizen
 		if (initState->ranPastInstaller)
 		{
-			if (GetFileAttributes((citizenPath + L"CoreRT.dll").c_str()) == INVALID_FILE_ATTRIBUTES)
+			bool hasLocalApp = false;
+			wchar_t localAppData[MAX_PATH] = { 0 };
+			if (GetEnvironmentVariableW(L"LOCALAPPDATA", localAppData, MAX_PATH) > 0)
+			{
+				std::wstring benzApp = std::wstring(localAppData) + L"\\GhostMP\\GhostMP.app\\CoreRT.dll";
+				std::wstring fivemApp = std::wstring(localAppData) + L"\\FiveM\\FiveM.app\\CoreRT.dll";
+				hasLocalApp = (GetFileAttributes(benzApp.c_str()) != INVALID_FILE_ATTRIBUTES) ||
+							  (GetFileAttributes(fivemApp.c_str()) != INVALID_FILE_ATTRIBUTES);
+			}
+
+			if (!hasLocalApp && GetFileAttributes((citizenPath + L"CoreRT.dll").c_str()) == INVALID_FILE_ATTRIBUTES)
 			{
 #ifdef IS_RDR3
 				if (!CreateDirectory((citizenPath + L"RedM.app").c_str(), nullptr))
 #else
-				if (!CreateDirectory((citizenPath + L"FiveM.app").c_str(), nullptr))
+				if (!CreateDirectory((citizenPath + L"GhostMP.app").c_str(), nullptr))
 #endif
 				{
 					DWORD error = GetLastError();
@@ -56,12 +66,34 @@ fwPlatformString GetAbsoluteCitPath()
 #ifdef IS_RDR3
 								   L"RedM.app";
 #else
-								   L"FiveM.app";
+								   L"GhostMP.app";
 #endif
 
-			if (GetFileAttributes(subPath.c_str()) != INVALID_FILE_ATTRIBUTES && (GetFileAttributes(subPath.c_str()) & FILE_ATTRIBUTE_DIRECTORY) != 0)
+			if (GetFileAttributes((subPath + L"\\CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
 			{
 				citizenPath = subPath + L"\\";
+			}
+			else if (GetFileAttributes((citizenPath + L"FiveM.app\\CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
+			{
+				citizenPath = citizenPath + L"FiveM.app\\";
+			}
+			else
+			{
+				// Fallback to %LOCALAPPDATA%\GhostMP\GhostMP.app or %LOCALAPPDATA%\FiveM\FiveM.app
+				wchar_t localAppData[MAX_PATH] = { 0 };
+				if (GetEnvironmentVariableW(L"LOCALAPPDATA", localAppData, MAX_PATH) > 0)
+				{
+					std::wstring benzApp = std::wstring(localAppData) + L"\\GhostMP\\GhostMP.app\\";
+					std::wstring fivemApp = std::wstring(localAppData) + L"\\FiveM\\FiveM.app\\";
+					if (GetFileAttributes((benzApp + L"CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
+					{
+						citizenPath = benzApp;
+					}
+					else if (GetFileAttributes((fivemApp + L"CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
+					{
+						citizenPath = fivemApp;
+					}
+				}
 			}
 		}
 #else

@@ -155,7 +155,7 @@ static void StartDiscordIPCThread()
 		}
 	}
 
-	WritePipe(0, json::object({ { "v", 1 }, { "client_id", "1473308775258525930" } }));
+	WritePipe(0, json::object({ { "v", 1 }, { "client_id", "1466130084623814907" } }));
 	while (true)
 	{
 		if (g_hPipe == NULL || g_hPipe == INVALID_HANDLE_VALUE)

@@ -1122,7 +1122,7 @@ static HWND WINAPI HookCreateWindowExW(_In_ DWORD dwExStyle, _In_opt_ LPCWSTR lp
 	static HostSharedData<CfxState> initState("CfxInitState");
 	HWND w;
 
-	const auto wndName = L"FiveM® by Cfx.re";
+	const auto wndName = L"GhostMP";
 
 	if (initState->isReverseGame)
 	{
@@ -1137,6 +1137,18 @@ static HWND WINAPI HookCreateWindowExW(_In_ DWORD dwExStyle, _In_opt_ LPCWSTR lp
 
 	if (lpClassName && wcscmp(lpClassName, L"grcWindow") == 0)
 	{
+		HICON hBig = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
+		HICON hSmall = static_cast<HICON>(LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
+		if (hBig)
+		{
+			SetClassLongPtrW(w, GCLP_HICON, reinterpret_cast<LONG_PTR>(hBig));
+			SendMessageW(w, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hBig));
+		}
+		if (hSmall)
+		{
+			SetClassLongPtrW(w, GCLP_HICONSM, reinterpret_cast<LONG_PTR>(hSmall));
+			SendMessageW(w, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hSmall));
+		}
 		CoreSetGameWindow(w);
 	}
 	

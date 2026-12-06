@@ -256,6 +256,9 @@ private:
 
 bool Updater_RunUpdate(std::initializer_list<std::string> wantedCachesList)
 {
+	// GhostMP: skip remote Cfx.re CDN update checks
+	(void)wantedCachesList;
+	return true;
 	std::unordered_set<std::string> wantedCaches{
 		wantedCachesList
 	};

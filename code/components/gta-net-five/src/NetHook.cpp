@@ -1923,6 +1923,8 @@ static HookFunction hookFunction([] ()
 		hook::set_call(&_isScWaitingForInit, location);
 		hook::call(location, ReturnFalse);
 
+		// GhostMP: never block on Social Club SDK initialization
+		_isScWaitingForInit = []() { return false; };
 		SetScInitWaitCallback(_isScWaitingForInit);
 
 		void(*_processEntitlements)();
@@ -2025,5 +2027,29 @@ static HookFunction hookFunction([] ()
 	{
 		*netNoUpnp = TRUE;
 		*netNoPcp = TRUE;
+
+		// GhostMP: disable ambient traffic/peds/generators by default (prevents pop-in even at 400-500 km/h)
+		static ConVar<bool> disableAmbientPop("cl_disableAmbientPopulation", ConVar_None, true);
+		if (disableAmbientPop.GetValue() && (hostSystem.state == HS_HOSTED || hostSystem.state == HS_JOINED))
+		{
+			static bool budgetsApplied = false;
+			if (!budgetsApplied)
+			{
+				budgetsApplied = true;
+				NativeInvoke::Invoke<0x8C95333CFC3340F3, void>(0);     // SET_PED_POPULATION_BUDGET
+				NativeInvoke::Invoke<0xCB9E1EB3BE2AF4E9, void>(0);     // SET_VEHICLE_POPULATION_BUDGET
+				NativeInvoke::Invoke<0xCAA15F13EBD417FF, void>(-1);    // SET_NUMBER_OF_PARKED_VEHICLES
+				NativeInvoke::Invoke<0x34AD89078831A4BC, void>(false); // SET_ALL_VEHICLE_GENERATORS_ACTIVE
+				NativeInvoke::Invoke<0x102E68B2024D536D, void>(false); // SET_CREATE_RANDOM_COPS
+				NativeInvoke::Invoke<0x21973BBF8D17EDFA, void>(false); // SET_GARBAGE_TRUCKS
+				NativeInvoke::Invoke<0x84436EC293B1415F, void>(false); // SET_RANDOM_BOATS
+				NativeInvoke::Invoke<0x80D9F74197EA47D9, void>(false); // SET_RANDOM_TRAINS
+			}
+			NativeInvoke::Invoke<0x245A6883D966D537, void>(0.0f);      // SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME
+			NativeInvoke::Invoke<0xB3B3359379FE77D3, void>(0.0f);      // SET_RANDOM_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME
+			NativeInvoke::Invoke<0xEAE6DCC7EEE3DB1D, void>(0.0f);      // SET_PARKED_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME
+			NativeInvoke::Invoke<0x95E3D6257B166CF2, void>(0.0f);      // SET_PED_DENSITY_MULTIPLIER_THIS_FRAME
+			NativeInvoke::Invoke<0x7A556143A1C03898, void>(0.0f, 0.0f); // SET_SCENARIO_PED_DENSITY_MULTIPLIER_THIS_FRAME
+		}
 	});
 });

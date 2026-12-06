@@ -76,6 +76,15 @@ extern void ResetUpdateChannel();
 
 bool Bootstrap_DoBootstrap()
 {
+	if (GetFileAttributes(MakeRelativeCitPath(L"CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
+	{
+		return true;
+	}
+
+	// GhostMP: never hit cfx-content.akamaized.net/updates/heads/benz (returns 404)
+	UI_DisplayError(L"GhostMP runtime files (CoreRT.dll) not found. Make sure GhostMP.app is present in %LOCALAPPDATA\GhostMP\GhostMP.app and remove any stale CitizenFX.ini next to GhostMP.exe.");
+	return false;
+
 	// first check the bootstrapper version
 	char bootstrapVersion[256];
 
@@ -152,7 +161,7 @@ bool Bootstrap_DoBootstrap()
 	{
 		if (GetFileAttributes(MakeRelativeCitPath(L"GTA5.exe").c_str()) != INVALID_FILE_ATTRIBUTES || GetFileAttributes(MakeRelativeCitPath(L"..\\GTA5.exe").c_str()) != INVALID_FILE_ATTRIBUTES)
 		{
-			MessageBox(NULL, L"Please do not place FiveM.exe in your game folder. Make a new empty folder (for example, on your desktop) instead.", L"O\x448\x438\x431\x43A\x430", MB_OK | MB_ICONSTOP);
+			MessageBox(NULL, L"Please do not place GhostMP.exe in your game folder. Make a new empty folder (for example, on your desktop) instead.", L"O\x448\x438\x431\x43A\x430", MB_OK | MB_ICONSTOP);
 			return false;
 		}
 	}
@@ -216,10 +225,6 @@ void Bootstrap_ReplaceExecutable(const wchar_t* fileName, const std::wstring& pa
 			if (!Install_RunInstallMode())
 			{
 				UI_DisplayError(L"An 'access denied' error was encountered when updating " PRODUCT_NAME L".");
-			}
-			else
-			{
-				MessageBox(NULL, PRODUCT_NAME L" has been installed and can be launched from the shortcut in the Start menu.", PRODUCT_NAME, MB_OK | MB_ICONINFORMATION);
 			}
 
 			return;

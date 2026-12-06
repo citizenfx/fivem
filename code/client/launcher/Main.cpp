@@ -272,6 +272,24 @@ int RealMain()
 	// this needs to be before *any* MakeRelativeCitPath use in main process
 	auto initState = CfxState::Get();
 
+	// GhostMP: ensure both launcher and game processes resolve to %LOCALAPPDATA%\GhostMP\GhostMP.app\ when launched from client_dist\
+	if (!initState->initPathGame[0])
+	{
+		wchar_t localAppData[MAX_PATH] = { 0 };
+		if (GetEnvironmentVariableW(L"LOCALAPPDATA", localAppData, MAX_PATH) > 0)
+		{
+			std::wstring benzApp = std::wstring(localAppData) + L"\\GhostMP\\GhostMP.app\\";
+			if (GetFileAttributesW((benzApp + L"CoreRT.dll").c_str()) != INVALID_FILE_ATTRIBUTES)
+			{
+				wcscpy_s(initState->initPathGame, std::size(initState->initPathGame), benzApp.c_str());
+				if (!initState->initPathLauncher[0])
+				{
+					wcscpy_s(initState->initPathLauncher, std::size(initState->initPathLauncher), benzApp.c_str());
+				}
+			}
+		}
+	}
+
 	// set link protocol, e.g. fivem or redm
 	initState->SetLinkProtocol(LINK_PROTOCOL);
 
@@ -360,7 +378,7 @@ int RealMain()
 		RegSetKeyValueW(HKEY_CURRENT_USER, L"SOFTWARE\\CitizenFX\\" PRODUCT_NAME, L"Last Run Location", REG_SZ, regPath.c_str(), (regPath.size() + 1) * 2);
 	}
 
-	SetCurrentProcessExplicitAppUserModelID(va(L"CitizenFX.%s.%s", PRODUCT_NAME, launch::IsSDK() ? L"SDK" : L"Client"));
+	SetCurrentProcessExplicitAppUserModelID(va(L"%s.%s", PRODUCT_NAME, launch::IsSDK() ? L"SDK" : L"Client"));
 
 #ifdef IS_LAUNCHER
 	initState->isReverseGame = true;
@@ -708,7 +726,7 @@ int RealMain()
 				}
 			}
 
-			bool checkElevation = !CfxIsWine();
+			bool checkElevation = false;
 
 #ifdef _DEBUG
 			checkElevation = false;

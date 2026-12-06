@@ -538,6 +538,20 @@ auto NUIClient::OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser, CefRefPtr<Ce
 	}
 #endif
 
+	if (url.find("servers-frontend.fivem.net") != std::string::npos ||
+		url.find("frontend.cfx.re") != std::string::npos ||
+		url.find("policy-live.fivem.net") != std::string::npos ||
+		url.find("changelogs-live.fivem.net") != std::string::npos ||
+		url.find("runtime.fivem.net") != std::string::npos ||
+		url.find("lambda.fivem.net") != std::string::npos ||
+		url.find("metrics.fivem.net") != std::string::npos ||
+		url.find("sentry.fivem.net") != std::string::npos ||
+		url.find("status.cfx.re") != std::string::npos)
+	{
+		trace("GhostMP: blocked FiveM/cfx.re URI %s\n", url);
+		return RV_CANCEL;
+	}
+
 	{
 		std::shared_lock _(m_requestBlocklistLock);
 
