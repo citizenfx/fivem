@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_MINIMAP_COMPONENT_POSITION
 
 ```c
@@ -12,6 +13,7 @@ void SET_MINIMAP_COMPONENT_POSITION(char* name, char* alignX, char* alignY, floa
 Overrides the minimap component data (from `common:/data/ui/frontend.xml`) for a specified component.
 
 ## Parameters
+
 * **name**: The name of the minimap component to override.
 * **alignX**: Equivalent to the `alignX` field in `frontend.xml`.
 * **alignY**: Equivalent to the `alignY` field in `frontend.xml`.

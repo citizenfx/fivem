@@ -3,6 +3,7 @@ ns: CFX
 apiset: server
 game: gta5
 ---
+
 ## SET_ENTITY_REMOTE_SYNCED_SCENES_ALLOWED
 
 ```c
@@ -14,5 +15,6 @@ Enables or disables the owner check for the specified entity in network-synchron
 By default, this is `false` for all entities, meaning only the entity's owner can include it in networked synchronized scenes.
 
 ## Parameters
+
 * **entity**: The entity to set the flag for.
 * **allow**: Whether to allow remote synced scenes for the entity.

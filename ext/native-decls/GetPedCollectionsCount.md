@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_PED_COLLECTIONS_COUNT
 
 ```c
@@ -15,6 +16,14 @@ Collections are groups of drawable components or props available for the given P
 
 `GET_PED_COLLECTIONS_COUNT` can be used together with [GET_PED_COLLECTION_NAME](#_0xFED5D83A) to list all collections attached to Ped.
 
+## Parameters
+
+* **ped**: The target ped
+
+## Return value
+
+Number of Ped variation collections. 0 if Ped is not found.
+
 ## Examples
 
 ```lua
@@ -24,9 +33,3 @@ for i = 0, count - 1 do
   print(GetPedCollectionName(ped, i))
 end
 ```
-
-## Parameters
-* **ped**: The target ped
-
-## Return value
-Number of Ped variation collections. 0 if Ped is not found.

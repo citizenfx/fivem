@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## SCAN_RESOURCE_ROOT
 
 ```c
@@ -12,5 +13,6 @@ Scans the resources in the specified resource root. This function is only availa
 not available for user resources.
 
 ## Parameters
+
 * **rootPath**: The resource directory to scan.
 * **callback**: A callback that will receive an object with results.

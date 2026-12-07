@@ -3,14 +3,17 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_ENTITY_DRAW_OUTLINE_RENDER_TECHNIQUE
 
 ```c
 void SET_ENTITY_DRAW_OUTLINE_RENDER_TECHNIQUE(char* techniqueGroup);
 ```
+
 Sets the render technique for drawing an entity's outline. This function allows you to specify a technique group name to control how the entity's outline is rendered in the game.
 
 List of known technique group's:
+
 ```
 alt0
 alt1
@@ -61,4 +64,5 @@ wdcascade
 ```
 
 ## Parameters
+
 * **techniqueGroup**: Technique group name.

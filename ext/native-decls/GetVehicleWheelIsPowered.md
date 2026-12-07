@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_VEHICLE_WHEEL_IS_POWERED
 
 ```c
@@ -14,5 +15,6 @@ Max number of wheels can be retrieved with the native GET_VEHICLE_NUMBER_OF_WHEE
 This is a shortcut to a flag in GET_VEHICLE_WHEEL_FLAGS.
 
 ## Parameters
+
 * **vehicle**:
 * **wheelIndex**:

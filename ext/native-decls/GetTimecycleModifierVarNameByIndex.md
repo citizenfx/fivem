@@ -2,11 +2,21 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_VAR_NAME_BY_INDEX
 
 ```c
 char* GET_TIMECYCLE_MODIFIER_VAR_NAME_BY_INDEX(char* modifierName, int modifierVarIndex);
 ```
+
+## Parameters
+
+* **modifierName**: The name of timecycle modifier.
+* **modifierVarIndex**: The index of a variable on the specified timecycle modifier.
+
+## Return value
+
+The name of a variable by index.
 
 ## Examples
 
@@ -21,10 +31,3 @@ if varCount ~= 0 then
   end
 end
 ```
-
-## Parameters
-* **modifierName**: The name of timecycle modifier.
-* **modifierVarIndex**: The index of a variable on the specified timecycle modifier.
-
-## Return value
-The name of a variable by index.

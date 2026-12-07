@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## TRIGGER_CLIENT_EVENT_INTERNAL
 
 ```c
@@ -11,8 +12,8 @@ void TRIGGER_CLIENT_EVENT_INTERNAL(char* eventName, char* eventTarget, char* eve
 The backing function for TriggerClientEvent.
 
 ## Parameters
-* **eventName**: 
-* **eventTarget**: 
-* **eventPayload**: 
-* **payloadLength**: 
 
+* **eventName**:
+* **eventTarget**:
+* **eventPayload**:
+* **payloadLength**:

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_PLAYER_FROM_SERVER_ID
 
 ```c
@@ -15,13 +16,15 @@ If no matching client is found, or an invalid value is passed over as the `serve
 It's worth noting that this native method can only retrieve information about clients that are culled to the connected client.
 
 ## Parameters
+
 * **serverId**: The player's server ID.
 
 ## Return value
+
 A valid Player ID if one is found, `-1` if not.
 
-
 ## Examples
+
 ```lua
 --We will assume the serverId is '4' in this scenario and that it's a valid serverId.
 
@@ -33,5 +36,4 @@ local playerId = GetPlayerFromServerId(serverId);
 if playerId ~= -1 then
     -- Do our stuff on this player.
 end
-
 ```

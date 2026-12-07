@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## SET_HTTP_HANDLER
 
 ```c
@@ -45,7 +46,12 @@ function HttpHandler(
   - **write**: Writes to the response body without sending it. Can be called multiple times.
   - **send**: Writes to the response body and then sends it along with the status code & headers, finishing the request.
 
+## Parameters
+
+* **handler**: The handler function.
+
 ## Examples
+
 ```lua
 SetHttpHandler(function(request, response)
   if request.method == 'GET' and request.path == '/ping' then -- if a GET request was sent to the `/ping` path
@@ -57,7 +63,3 @@ SetHttpHandler(function(request, response)
   end
 end)
 ```
-
-## Parameters
-* **handler**: The handler function.
-

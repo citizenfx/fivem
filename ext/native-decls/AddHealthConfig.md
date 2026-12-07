@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## ADD_HEALTH_CONFIG
 
 ```c
@@ -12,6 +13,7 @@ void ADD_HEALTH_CONFIG(char* configName, float defaultHealth, float defaultArmor
 Adds new health config.
 
 ## Parameters
+
 * **configName**: Name of health config. Cannot be default game health config name.
 * **defaultHealth**: Default health value.
 * **defaultArmor**: Default armor value.
@@ -24,4 +26,3 @@ Adds new health config.
 * **writheFromBulletThreshold**: Writhe from bulled threshold value.
 * **meleeCardinalFatalAttack**: Melee cardinal fatal attack check value.
 * **invincible**: Invincible value.
-

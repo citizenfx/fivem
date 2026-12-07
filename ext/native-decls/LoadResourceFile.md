@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## LOAD_RESOURCE_FILE
 
 ```c
@@ -13,8 +14,10 @@ If executed on the client, this file has to be included in `files` in the resour
 Example: `local data = LoadResourceFile("devtools", "data.json")`
 
 ## Parameters
+
 * **resourceName**: The resource name.
 * **fileName**: The file in the resource.
 
 ## Return value
+
 The file contents

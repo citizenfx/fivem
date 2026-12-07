@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_MODEL_HEADLIGHT_CONFIGURATION
 
 ```c
@@ -12,8 +13,8 @@ void SET_MODEL_HEADLIGHT_CONFIGURATION(Hash modelHash, float ratePerSecond, floa
 **This native is deprecated and does nothing!**
 
 ## Parameters
-* **modelHash**: 
-* **ratePerSecond**: 
-* **headlightRotation**: 
-* **invertRotation**: 
 
+* **modelHash**:
+* **ratePerSecond**:
+* **headlightRotation**:
+* **invertRotation**:

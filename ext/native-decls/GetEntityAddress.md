@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_ENTITY_ADDRESS
 
 ```c
@@ -15,7 +16,9 @@ Returns the memory address of an entity.
 This native is intended for singleplayer debugging, and may not be available during multiplayer.
 
 ## Parameters
+
 * **entity**: The handle of the entity to get the address of.
 
 ## Return value
+
 A pointer containing the memory address of the entity.

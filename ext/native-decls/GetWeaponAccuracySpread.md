@@ -14,7 +14,7 @@ A getter for the accuracy spread of a weapon.
 
 ## Parameters
 
-- **weaponHash**: Weapon name hash.
+* **weaponHash**: Weapon name hash.
 
 ## Return value
 

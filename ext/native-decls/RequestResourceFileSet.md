@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## REQUEST_RESOURCE_FILE_SET
 
 ```c
@@ -22,12 +23,15 @@ file_set 'addon_ui' {
 This command will trigger a script error if the request failed.
 
 ## Parameters
+
 * **setName**: The name of the file set as specified in `fxmanifest.lua`.
 
 ## Return value
+
 `TRUE` if the set is mounted, `FALSE` if the request is still pending.
 
 ## Examples
+
 ```lua
 -- fxmanifest.lua
 file_set 'dummies' {

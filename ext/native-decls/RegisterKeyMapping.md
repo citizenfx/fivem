@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## REGISTER_KEY_MAPPING
 
 ```c
@@ -15,6 +16,7 @@ See the related [cookbook post](https://cookbook.fivem.net/2020/01/06/using-the-
 Below you can find some examples on how to create these keybindings as well as the alternate keybinding syntax, which is preceded by `~!` to indicate that it's an alternate key.
 
 ## Parameters
+
 * **commandString**: The command to execute, and the identifier of the binding.
 * **description**: A description for in the settings menu.
 * **defaultMapper**: The [mapper ID](https://docs.fivem.net/docs/game-references/input-mapper-parameter-ids/) to use for the default binding, e.g. `keyboard`.

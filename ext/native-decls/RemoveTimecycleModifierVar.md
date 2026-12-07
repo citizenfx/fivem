@@ -2,11 +2,17 @@
 ns: CFX
 apiset: client
 ---
+
 ## REMOVE_TIMECYCLE_MODIFIER_VAR
 
 ```c
 void REMOVE_TIMECYCLE_MODIFIER_VAR(char* modifierName, char* varName);
 ```
+
+## Parameters
+
+* **modifierName**: The name of timecycle modifier.
+* **varName**: The name of timecycle variable.
 
 ## Examples
 
@@ -26,7 +32,3 @@ else
     print(string.format("[%s] created var %s", modifierName, varName))
 end
 ```
-
-## Parameters
-* **modifierName**: The name of timecycle modifier.
-* **varName**: The name of timecycle variable.

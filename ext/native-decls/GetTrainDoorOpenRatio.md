@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_TRAIN_DOOR_OPEN_RATIO
 
 ```c
@@ -12,10 +13,12 @@ float GET_TRAIN_DOOR_OPEN_RATIO(Vehicle train, int doorIndex);
 Gets the ratio that a door is open for on a train.
 
 ## Parameters
+
 * **train**: The train to obtain the door ratio for.
 * **doorIndex**: Zero-based door index.
 
 ## Return value
+
 A value between 0.0 (fully closed) and 1.0 (fully open).
 
 ## Examples

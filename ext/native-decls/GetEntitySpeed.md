@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_ENTITY_SPEED
 
 ```c
@@ -16,7 +17,9 @@ To convert to KPH: speed * 3.6
 ```
 
 ## Parameters
+
 * **entity**: The entity to get the speed of
 
 ## Return value
+
 The speed of the entity in meters per second

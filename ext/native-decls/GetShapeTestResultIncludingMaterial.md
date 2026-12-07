@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: rdr3
 ---
+
 ## GET_SHAPE_TEST_RESULT_INCLUDING_MATERIAL
 
 ```c
@@ -16,6 +17,7 @@ When used with an asynchronous shape test, this native should be looped until re
 Unless the return value is 2, the other return values are undefined.
 
 ## Parameters
+
 * **shapeTestHandle**: A shape test handle.
 * **hit**: Whether or not the shape test hit any collisions.
 * **endCoords**: The resulting coordinates where the shape test hit a collision.
@@ -24,4 +26,5 @@ Unless the return value is 2, the other return values are undefined.
 * **entityHit**: Any dynamic entity hit by the shape test.
 
 ## Return value
+
 `0` if the handle is invalid, `1` if the shape test is still pending, or `2` if the shape test has completed, and the handle should be invalidated.

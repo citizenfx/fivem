@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_GAME_BUILD_NUMBER
 
 ```c
@@ -41,4 +42,5 @@ Possible values:
   * 0
 
 ## Return value
+
 The build number, or **0** if no build number is known.

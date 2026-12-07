@@ -3,11 +3,20 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_PORTAL_COUNT
 
 ```c
 int GET_INTERIOR_PORTAL_COUNT(int interiorId);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+
+## Return value
+
+The amount of portals in interior.
 
 ## Examples
 
@@ -20,9 +29,3 @@ if interiorId ~= 0 then
   print("interior " .. interiorId .. "has " .. count .. " portals")
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-
-## Return value
-The amount of portals in interior.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## GET_REGISTERED_COMMANDS
 
 ```c
@@ -10,6 +11,7 @@ object GET_REGISTERED_COMMANDS();
 
 Returns all commands that are registered in the command system.
 The data returned adheres to the following layout:
+
 ```
 [
 {
@@ -26,9 +28,10 @@ The data returned adheres to the following layout:
 ```
 
 ## Return value
+
 An object containing registered commands.
 
-## Example
+## Examples
 
 ```lua
 RegisterCommand("showCommands", function()
@@ -42,3 +45,4 @@ RegisterCommand("showCommands", function()
 
     print(commandList)
 end)
+```

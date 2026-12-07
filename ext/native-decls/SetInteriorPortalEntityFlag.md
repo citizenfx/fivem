@@ -3,11 +3,19 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_INTERIOR_PORTAL_ENTITY_FLAG
 
 ```c
 void SET_INTERIOR_PORTAL_ENTITY_FLAG(int interiorId, int portalIndex, int entityIndex, int flag);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+* **portalIndex**: Interior portal index.
+* **entityIndex**: Portal entity index.
+* **flag**: New flag value.
 
 ## Examples
 
@@ -24,9 +32,3 @@ if interiorId ~= 0 then
   RefreshInterior(interiorId)
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-* **portalIndex**: Interior portal index.
-* **entityIndex**: Portal entity index.
-* **flag**: New flag value.

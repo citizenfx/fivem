@@ -2,11 +2,21 @@
 ns: CFX
 apiset: client
 ---
+
 ## CLONE_TIMECYCLE_MODIFIER
 
 ```c
 int CLONE_TIMECYCLE_MODIFIER(char* sourceModifierName, char* clonedModifierName);
 ```
+
+## Parameters
+
+* **sourceModifierName**: The source timecycle name.
+* **clonedModifierName**: The clone timecycle name, must be unique.
+
+## Return value
+
+The cloned timecycle modifier index, or -1 if failed.
 
 ## Examples
 
@@ -19,10 +29,3 @@ if clonedIndex ~= -1 then
   SetTimecycleModifier(cloneName)
 end
 ```
-
-## Parameters
-* **sourceModifierName**: The source timecycle name.
-* **clonedModifierName**: The clone timecycle name, must be unique.
-
-## Return value
-The cloned timecycle modifier index, or -1 if failed.

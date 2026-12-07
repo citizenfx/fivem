@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_INTERIOR_PROBE_LENGTH
 
 ```c
@@ -19,6 +20,10 @@ There are 30+ hard coded special cases, only some of them exposed via script (fo
 
 This native allows you to extend the probe range up to 150 units which is the same value the game uses for the `xs_arena_interior`
 
+## Parameters
+
+* **probeLength**: The desired probe length (0.0 - 150.0)
+
 ## Examples
 
 ```lua
@@ -34,7 +39,3 @@ RegisterCommand("resetInteriorProbeLength", function()
     SetInteriorProbeLength(0.0)
 end)
 ```
-
-
-## Parameters
-* **probeLength**: The desired probe length (0.0 - 150.0)

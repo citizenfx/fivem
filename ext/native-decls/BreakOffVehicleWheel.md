@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## BREAK_OFF_VEHICLE_WHEEL
 
 ```c
@@ -10,6 +11,15 @@ void BREAK_OFF_VEHICLE_WHEEL(Vehicle vehicle, int wheelIndex, BOOL leaveDebrisTr
 ```
 
 Break off vehicle wheel by index. The `leaveDebrisTrail` flag requires `putOnFire` to be true.
+
+## Parameters
+
+* **vehicle**: The vehicle handle.
+* **wheelIndex**: The wheel index.
+* **leaveDebrisTrail**: Start "veh_debris_trail" ptfx.
+* **deleteWheel**: True to delete wheel, otherwise detach.
+* **unknownFlag**: Unknown flag.
+* **putOnFire**: Set wheel on fire once detached.
 
 ## Examples
 
@@ -22,11 +32,3 @@ if DoesEntityExist(vehicle) then
   end
 end
 ```
-
-## Parameters
-* **vehicle**: The vehicle handle.
-* **wheelIndex**: The wheel index.
-* **leaveDebrisTrail**: Start "veh_debris_trail" ptfx.
-* **deleteWheel**: True to delete wheel, otherwise detach.
-* **unknownFlag**: Unknown flag.
-* **putOnFire**: Set wheel on fire once detached.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## REGISTER_COMMAND
 
 ```c
@@ -18,8 +19,8 @@ The restricted bool is not used on the client side. Permissions can only be chec
 
 ![](https://i.imgur.com/TaCnG09.png)
 
-
 ## Parameters
+
 * **commandName**: The command you want to register.
 * **handler**: A handler function that gets called whenever the command is executed.
 * **restricted**: If this is a server command and you set this to true, then players will need the command.yourCommandName ace permission to execute this command.
@@ -32,7 +33,7 @@ The restricted bool is not used on the client side. Permissions can only be chec
 RegisterCommand("ping", function(source, args, rawCommand)
     -- If the source is > 0, then that means it must be a player.
     if (source > 0) then
-    
+
         -- result (using the default GTA:O chat theme) https://i.imgur.com/TaCnG09.png
         TriggerClientEvent("chat:addMessage", -1, {
             args = {
@@ -41,7 +42,7 @@ RegisterCommand("ping", function(source, args, rawCommand)
             },
             color = { 5, 255, 255 }
         })
-    
+
     -- If it's not a player, then it must be RCON, a resource, or the server console directly.
     else
         print("This command was executed by the server console, RCON client, or a resource.")

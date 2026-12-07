@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_LIGHT_DIRECTION
 
 ```c
@@ -13,5 +14,9 @@ Set the forward and tangent direction vectors for an existing light, allowing co
 
 ## Parameters
 
-* **xDir**, **yDir**, **zDir**: Components of the normalized forward (direction) vector
-* **xTanDir**, **yTanDir**, **zTanDir**: Components of the normalized tangent vector (defines rotation around the forward axis)
+* **xDir**: X value of the normalized forward (direction) vector
+* **yDir**: Y value of the normalized forward (direction) vector
+* **zDir**: Z value of the normalized forward (direction) vector
+* **xTanDir**: X value of the normalized tangent vector (defines rotation around the forward axis)
+* **yTanDir**: Y value of the normalized tangent vector (defines rotation around the forward axis)
+* **zTanDir**: Z value of the normalized tangent vector (defines rotation around the forward axis)

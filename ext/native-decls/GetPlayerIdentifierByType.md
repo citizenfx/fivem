@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_IDENTIFIER_BY_TYPE
 
 ```c
@@ -13,8 +14,8 @@ Known [Identifiers](https://docs.fivem.net/docs/scripting-reference/runtimes/lua
 
 ## Parameters
 
-- **playerSrc**: The player to get the identifier for
-- **identifierType**: The string to match in an identifier, this can be `"license"` for example.
+* **playerSrc**: The player to get the identifier for
+* **identifierType**: The string to match in an identifier, this can be `"license"` for example.
 
 ## Return value
 

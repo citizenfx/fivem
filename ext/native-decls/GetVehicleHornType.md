@@ -3,6 +3,7 @@ ns: CFX
 apiset: server
 game: gta5
 ---
+
 ## GET_VEHICLE_HORN_TYPE
 
 ```c
@@ -23,7 +24,9 @@ enum eHornTypes
 ```
 
 ## Parameters
+
 * **vehicle**: The vehicle to check the horn type.
 
 ## Return value
+
 Returns the vehicle horn type hash, or `0` if one is not set.

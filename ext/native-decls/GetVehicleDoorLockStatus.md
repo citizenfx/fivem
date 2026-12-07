@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_VEHICLE_DOOR_LOCK_STATUS
 
 ```c
@@ -25,7 +26,9 @@ setter distinguish between states 0 (unset) and 1 (unlocked), the game will sync
 command will return only '0' if unlocked.
 
 ## Parameters
+
 * **vehicle**: A vehicle handle.
 
 ## Return value
+
 The door lock status for the specified vehicle.

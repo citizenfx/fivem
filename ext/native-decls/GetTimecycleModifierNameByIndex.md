@@ -2,11 +2,20 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_NAME_BY_INDEX
 
 ```c
 char* GET_TIMECYCLE_MODIFIER_NAME_BY_INDEX(int modifierIndex);
 ```
+
+## Parameters
+
+* **modifierIndex**: The timecycle modifier index.
+
+## Return value
+
+The timecycle modifier name.
 
 ## Examples
 
@@ -18,9 +27,3 @@ if modifierIndex ~= -1 then
   print("current timecycle name is " .. modifierName)
 end
 ```
-
-## Parameters
-* **modifierIndex**: The timecycle modifier index.
-
-## Return value
-The timecycle modifier name.

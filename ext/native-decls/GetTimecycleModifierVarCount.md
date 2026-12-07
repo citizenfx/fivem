@@ -2,11 +2,20 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_TIMECYCLE_MODIFIER_VAR_COUNT
 
 ```c
 int GET_TIMECYCLE_MODIFIER_VAR_COUNT(char* modifierName);
 ```
+
+## Parameters
+
+* **modifierName**: The timecycle modifier name.
+
+## Return value
+
+The amount of variables used on a specified timecycle modifier.
 
 ## Examples
 
@@ -21,9 +30,3 @@ if varCount ~= 0 then
   end
 end
 ```
-
-## Parameters
-* **modifierName**: The timecycle modifier name.
-
-## Return value
-The amount of variables used on a specified timecycle modifier.

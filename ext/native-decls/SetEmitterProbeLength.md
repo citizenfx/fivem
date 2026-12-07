@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_EMITTER_PROBE_LENGTH
 
 ```c
@@ -12,6 +13,10 @@ void SET_EMITTER_PROBE_LENGTH(float probeLength);
 Allows StaticEmitter's without a linked entity to make use of environment features like occlusion and reverb even if they are located higher than 20.0 units above any static collision inside interiors.
 
 This native allows you to extend the probe range up to 150.0 units.
+
+## Parameters
+
+* **probeLength**: The desired probe length (20.0 - 150.0)
 
 ## Examples
 
@@ -28,7 +33,3 @@ RegisterCommand("resetEmitterProbeLength", function()
     SetEmitterProbeLength(20.0)
 end)
 ```
-
-
-## Parameters
-* **probeLength**: The desired probe length (20.0 - 150.0)

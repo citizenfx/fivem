@@ -3,6 +3,7 @@ ns: CFX
 apiset: shared
 game: gta5
 ---
+
 ## GET_TRAIN_STATE
 
 ```c
@@ -10,9 +11,11 @@ int GET_TRAIN_STATE(Vehicle train);
 ```
 
 ## Parameters
+
 * **train**: The train handle
 
 ## Return value
+
 The trains current state
 
 ```c

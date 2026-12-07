@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_VEHICLE_WHEEL_SIZE
 
 ```c
@@ -13,7 +14,9 @@ Returns vehicle's wheels' size (size is the same for all the wheels, cannot get/
 Only works on non-default wheels (returns 0 in case of default wheels).
 
 ## Parameters
+
 * **vehicle**: The vehicle to obtain data for.
 
 ## Return value
+
 Float representing size of the wheel (usually between 0.5 and 1.5)

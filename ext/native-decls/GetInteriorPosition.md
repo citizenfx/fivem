@@ -3,11 +3,20 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_POSITION
 
 ```c
 void GET_INTERIOR_POSITION(int interiorId, float* posX, float* posY, float* posZ);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+
+## Return value
+
+Interior position.
 
 ## Examples
 
@@ -20,9 +29,3 @@ if interiorId ~= 0 then
   print("current interior " .. interiorId .. " position is: " .. vec(x, y, z))
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-
-## Return value
-Interior position.

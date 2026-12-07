@@ -2,6 +2,7 @@
 ns: CFX
 apiset: shared
 ---
+
 ## ADD_CONVAR_CHANGE_LISTENER
 
 ```c
@@ -20,13 +21,16 @@ function ConVarChangeListener(conVarName: string, reserved: any);
 * **reserved**: Currently unused.
 
 ## Parameters
+
 * **conVarFilter**: The Console Variable to listen for, this can be a pattern like "test:*", or null for any
 * **handler**: The handler function.
 
 ## Return value
+
 A cookie to remove the change handler.
 
 ## Examples
+
 ```js
 // listen for all convar changes
 AddConvarChangeListener(null, (conVarName, reserved) => {

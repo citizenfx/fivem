@@ -3,11 +3,21 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ROOM_NAME
 
 ```c
 char* GET_INTERIOR_ROOM_NAME(int interiorId, int roomIndex);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+* **roomIndex**: Interior room index.
+
+## Return value
+
+Room's name.
 
 ## Examples
 
@@ -22,10 +32,3 @@ if roomId ~= -1 then
   print("current room name is: " .. roomName)
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-* **roomIndex**: Interior room index.
-
-## Return value
-Room's name.

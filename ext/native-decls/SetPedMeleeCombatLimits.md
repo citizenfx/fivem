@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_PED_MELEE_COMBAT_LIMITS
 
 ```c
@@ -14,6 +15,7 @@ Override the limits on the number and types of melee combatants. The game is lim
 This native infers the number of observers based on the primary and secondary counts.
 
 ## Parameters
+
 * **primaryCount**: The number of peds that engage in combat (default: 1)
 * **secondaryCount**: The number of peds that engage in taunting (default: 3)
 * **populationPedCount**: The maximum number of population peds (ambient and scenario) that can engage in combat (default: 3)

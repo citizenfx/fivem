@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_VEHICLE_WHEEL_WIDTH
 
 ```c
@@ -14,8 +15,10 @@ Only works on non-default wheels.
 Returns whether change was successful (can be false if trying to set width for non-default wheels).
 
 ## Parameters
+
 * **vehicle**: The vehicle to set data for.
 * **width**: Width of the wheels (usually between 0.1 and 1.5 is reasonable).
 
 ## Return value
+
 Bool - whether change was successful or not

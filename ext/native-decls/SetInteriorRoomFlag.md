@@ -3,11 +3,18 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## SET_INTERIOR_ROOM_FLAG
 
 ```c
 void SET_INTERIOR_ROOM_FLAG(int interiorId, int roomIndex, int flag);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+* **roomIndex**: Interior room index.
+* **flag**: New flag value.
 
 ## Examples
 
@@ -22,8 +29,3 @@ if roomId ~= -1 then
   RefreshInterior(interiorId)
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-* **roomIndex**: Interior room index.
-* **flag**: New flag value.

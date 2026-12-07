@@ -12,19 +12,20 @@ void GET_PED_BONE_MATRIX(Ped ped, int boneId, Vector3* forwardVector, Vector3* r
 
 Returns the bone matrix of the specified bone id. usefull for entity attachment
 
+## Parameters
+
+* **ped**:
+* **boneId**:
+
+## Return value
+
+* **forwardVector**:
+* **rightVector**:
+* **upVector**:
+* **position**:
+
 ## Examples
+
 ```lua
 local fowardVector, rightVector, upVector, position = GetPedBoneMatrix(PlayerPedId(),boneId)
 ```
-
-## Parameters
-* **ped**: 
-* **boneId**: 
-
-
-## Return value
-* **forwardVector**: 
-* **rightVector**: 
-* **upVector**: 
-* **position**: 
-

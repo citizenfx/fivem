@@ -2,6 +2,7 @@
 ns: CFX
 apiset: client
 ---
+
 ## GET_CURRENT_GAME_NAME
 
 ```c

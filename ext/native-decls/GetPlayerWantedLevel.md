@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_WANTED_LEVEL
 
 ```c
@@ -13,7 +14,9 @@ Returns given players wanted level server-side.
 ```
 
 ## Parameters
+
 * **playerSrc**: The target player
 
 ## Return value
+
 The wanted level

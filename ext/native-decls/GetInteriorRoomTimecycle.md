@@ -3,11 +3,21 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## GET_INTERIOR_ROOM_TIMECYCLE
 
 ```c
 int GET_INTERIOR_ROOM_TIMECYCLE(int interiorId, int roomIndex);
 ```
+
+## Parameters
+
+* **interiorId**: The target interior.
+* **roomIndex**: Interior room index.
+
+## Return value
+
+Room's timecycle hash.
 
 ## Examples
 
@@ -22,10 +32,3 @@ if roomId ~= -1 then
   print("current room timecycle hash is: " .. roomTimecycle)
 end
 ```
-
-## Parameters
-* **interiorId**: The target interior.
-* **roomIndex**: Interior room index.
-
-## Return value
-Room's timecycle hash.

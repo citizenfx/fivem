@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## DOES_VEHICLE_USE_FUEL
 
 ```c
@@ -14,7 +15,9 @@ Checks whether the vehicle consumes fuel. The check is done based on petrol tank
 You can customize petrol tank volume using [`SET_HANDLING_FLOAT`](#_0x90DD01C)/[`SET_VEHICLE_HANDLING_FLOAT`](#_0x488C86D2) natives with `fieldName` equal to `fPetrolTankVolume`.
 
 ## Parameters
+
 * **vehicle**: The vehicle handle.
 
 ## Return value
+
 True if the vehicle uses fuel to move. False otherwise.

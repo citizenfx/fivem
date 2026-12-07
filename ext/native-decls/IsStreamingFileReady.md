@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## IS_STREAMING_FILE_READY
 
 ```c
@@ -14,7 +15,9 @@ BOOL IS_STREAMING_FILE_READY(char* registerAs);
 Returns whether an asynchronous streaming file registration completed.
 
 ## Parameters
+
 * **registerAs**: The file name to check, for example `asset.ydr`.
 
 ## Return value
+
 Whether or not the streaming file has been registered.

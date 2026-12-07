@@ -3,6 +3,7 @@ ns: CFX
 apiset: client
 game: gta5
 ---
+
 ## DRAW_GLOW_SPHERE
 
 ```c
@@ -12,6 +13,7 @@ void DRAW_GLOW_SPHERE(float posX, float posY, float posZ, float radius, int colo
 Draw a glow sphere this frame. Up to 256 per single frame.
 
 ## Parameters
+
 * **posX**: Position X.
 * **posY**: Position Y.
 * **posZ**: Position Z.

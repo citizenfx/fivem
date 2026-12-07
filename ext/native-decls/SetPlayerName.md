@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## SET_PLAYER_NAME
 
 ```c
@@ -18,9 +19,11 @@ This can be used during `playerConnecting` as well as afterwards. Changing the n
 `onPlayerNameChanged` server event.
 
 ## Parameters
+
 * **playerSrc**: The player to change the name of.
 * **name**: The new name for the player.
 
 ## Return value
+
 `true` if the name was changed, `false` if the player didn't exist, the name was empty/invalid, or
 the player already had this name.

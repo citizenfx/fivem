@@ -2,11 +2,21 @@
 ns: CFX
 apiset: client
 ---
+
 ## DOES_TIMECYCLE_MODIFIER_HAS_VAR
 
 ```c
 BOOL DOES_TIMECYCLE_MODIFIER_HAS_VAR(char* modifierName, char* varName);
 ```
+
+## Parameters
+
+* **modifierName**: The name of timecycle modifier.
+* **varName**: The name of timecycle variable.
+
+## Return value
+
+Whether or not variable by name was found on the specified timecycle modifier.
 
 ## Examples
 
@@ -26,10 +36,3 @@ else
     print(string.format("[%s] created var %s", modifierName, varName))
 end
 ```
-
-## Parameters
-* **modifierName**: The name of timecycle modifier.
-* **varName**: The name of timecycle variable.
-
-## Return value
-Whether or not variable by name was found on the specified timecycle modifier.

@@ -2,6 +2,7 @@
 ns: CFX
 apiset: server
 ---
+
 ## GET_PLAYER_TIME_ONLINE
 
 ```c
@@ -11,6 +12,7 @@ int GET_PLAYER_TIME_ONLINE(char* playerSrc);
 Gets the current time online for a specified player.
 
 ## Parameters
+
 * **playerSrc**: A player.
 
 ## Return value
