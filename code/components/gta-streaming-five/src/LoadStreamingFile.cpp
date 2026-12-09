@@ -3259,7 +3259,7 @@ static void UnloadWeaponInfosStub()
 	g_origUnloadWeaponInfos();
 
 	g_weaponInfoArray->Clear();
-	g_weaponInfoArray->Expand(kNumWeaponInfoBlobs);
+	g_weaponInfoArray->Expand(GetNumWeaponInfoBlobs());
 }
 
 static hook::cdecl_stub<void(int32_t)> rage__fwArchetypeManager__FreeArchetypes([]()

@@ -6,6 +6,7 @@
 		"rage:device:five",
 		"vendor:minhook",
 		"gta:core",
+		"pool-sizes-state",
 		"vfs:core",
 		"rage:formats",
 		"vendor:tbb"
