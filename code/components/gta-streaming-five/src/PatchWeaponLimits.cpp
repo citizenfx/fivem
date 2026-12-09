@@ -4,6 +4,9 @@
 #include <Hooking.h>
 
 #include <CrossBuildRuntime.h>
+#include <PoolSizesState.h>
+
+#include <algorithm>
 
 class CWeaponComponentInfo
 {
@@ -40,9 +43,24 @@ struct PatternPair
 };
 
 // should be synced with CWeaponComponentInfo in gameconfig.xml
-constexpr int kNumWeaponComponentInfos = 2048;
+constexpr int kDefaultNumWeaponComponentInfos = 2048;
 
 static CWeaponComponentInfo** weaponComponentInfoCollection;
+
+static uint16_t g_numWeaponInfoBlobs = kDefaultNumWeaponInfoBlobs;
+
+uint16_t GetNumWeaponInfoBlobs()
+{
+	return g_numWeaponInfoBlobs;
+}
+
+static uint32_t GetSizeIncreaseRequest(const std::string& name)
+{
+	const auto& request = fx::PoolSizeManager::GetIncreaseRequest();
+	auto entry = request.find(name);
+
+	return (entry != request.end()) ? entry->second : 0;
+}
 
 static void RelocateRelative(std::initializer_list<PatternPair> list)
 {
@@ -68,10 +86,15 @@ static void RelocateRelative(std::initializer_list<PatternPair> list)
 
 static HookFunction initFunction([]()
 {
-	// adjust CWeaponInfoBlob limit
-	hook::put<uint32_t>(hook::get_pattern("44 89 40 FE 48 8D 40 10 79 ? 44 89 83", 0x12), kNumWeaponInfoBlobs);
+	// adjust CWeaponInfoBlob limit: one blob per mounted WEAPONINFO_FILE, raised with `increase_pool_size "CWeaponInfoBlob"`
+	// (not a real pool). The blob array is an atArray with a 16-bit count, so it can't grow past 0xFFFF.
+	g_numWeaponInfoBlobs = static_cast<uint16_t>(std::min<uint32_t>(kDefaultNumWeaponInfoBlobs + GetSizeIncreaseRequest("CWeaponInfoBlob"), 0xFFFF));
+	hook::put<uint32_t>(hook::get_pattern("44 89 40 FE 48 8D 40 10 79 ? 44 89 83", 0x12), g_numWeaponInfoBlobs);
 
-	weaponComponentInfoCollection = (CWeaponComponentInfo**)hook::AllocateStubMemory(sizeof(CWeaponComponentInfo*) * kNumWeaponComponentInfos);
+	// the CWeaponComponentInfo pool itself is grown by the GetSizeOfPool hook (PoolManagement.cpp) when a server requests it,
+	// so the relocated pointer array has to grow with it, or the extra components are written past its end
+	const uint32_t numWeaponComponentInfos = kDefaultNumWeaponComponentInfos + GetSizeIncreaseRequest("CWeaponComponentInfo");
+	weaponComponentInfoCollection = (CWeaponComponentInfo**)hook::AllocateStubMemory(sizeof(CWeaponComponentInfo*) * numWeaponComponentInfos);
 
 	RelocateRelative({
 		{ "42 8D 0C 02 4C 8D 0D ? ? ? ? D1 F9", 1, 0, 7 },
