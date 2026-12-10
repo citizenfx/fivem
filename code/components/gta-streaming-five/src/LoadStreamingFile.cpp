@@ -2773,6 +2773,36 @@ static void LoadDataFiles()
 #endif
 }
 
+#ifdef IS_RDR3
+// The dependencies of a new particle asset (textures, drawables and samplers, usually from 'core') are read when the
+// asset is loaded, which happens while INIT_SESSION runs. Data files are otherwise mounted after INIT_SESSION, too late:
+// the effect then simulates but its particles are never drawn.
+static void LoadEarlyDataFiles()
+{
+	std::vector<std::pair<std::string, std::string>> early;
+
+	for (auto it = g_dataFiles.begin(); it != g_dataFiles.end();)
+	{
+		if (it->first == "PTFXASSETINFO_FILE")
+		{
+			early.push_back(*it);
+			it = g_dataFiles.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	HandleDataFileList(early, [](CDataFileMountInterface* mounter, CDataFileMgr::DataFile& entry)
+	{
+		return mounter->LoadDataFile(&entry);
+	});
+
+	g_loadedDataFiles.insert(g_loadedDataFiles.end(), early.begin(), early.end());
+}
+#endif
+
 DLL_EXPORT void ForceMountDataFile(const std::pair<std::string, std::string>& dataFile)
 {
 	std::vector<std::pair<std::string, std::string>> dataFiles = { dataFile };
@@ -4059,6 +4089,9 @@ static HookFunction hookFunction([]()
 			g_lockReload = false;
 
 			LoadStreamingFiles(LoadType::BeforeSession);
+#ifdef IS_RDR3
+			LoadEarlyDataFiles();
+#endif
 		}
 		else if (type == rage::INIT_CORE)
 		{
