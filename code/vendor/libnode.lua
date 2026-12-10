@@ -9,10 +9,10 @@ local soName = ('libnode%s.so'):format(majorVersion)
 local linuxShortName = ('node%s'):format(majorVersion)
 
 local depotURLs = {
-	[dllName] = 'https://cfx-downloads.akamaized.net/prod/01a1e9fb-d68e-70e2-ba65-a3bbb7587c15/libnode22.dll',
-	[libName] = 'https://cfx-downloads.akamaized.net/prod/01a1825b-3432-7e80-aaf4-b18f1dee3f76/libnode22.lib',
-	[pdbName] = 'https://cfx-downloads.akamaized.net/prod/01a1825b-3b2f-7202-91f1-41e147059a2d/libnode22.pdb',
-	[soName]  = 'https://cfx-downloads.akamaized.net/prod/01a1825b-8f97-71c7-b6ae-0bd82df2973a/libnode22.so',
+	[dllName] = 'https://cfx-downloads.akamaized.net/prod/01a25f41-364a-7c67-9257-1261db85d30d/libnode22.dll',
+	[libName] = 'https://cfx-downloads.akamaized.net/prod/01a25f41-511c-7c30-aeec-7937f1d1dcfa/libnode22.lib',
+	[pdbName] = 'https://cfx-downloads.akamaized.net/prod/01a25f41-58cd-7b97-aa15-7b2801cf88dc/libnode22.pdb',
+	[soName]  = 'https://cfx-downloads.akamaized.net/prod/01a25f41-b662-7cb0-afd3-86d6dd854fb1/libnode22.so',
 }
 
 local function download(curl, dir, name)
