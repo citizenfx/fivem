@@ -39,6 +39,14 @@ constexpr size_t kDefaultMaxSettings = 10;
 // Default maximum total memory cap for Http2Session.
 constexpr uint64_t kDefaultMaxSessionMemory = 10000000;
 
+// Per-DATA-chunk bookkeeping overhead charged against maxSessionMemory. DATA
+// frames delivered to JS are turned into Buffer views that stay alive in the
+// readable queue while a stream is paused. The overhead accounts for the
+// per-chunk view (and related) bookkeeping that is not captured by the payload
+// length alone, so that a peer sending many tiny DATA frames cannot make a
+// session retain an unbounded amount of memory.
+constexpr size_t kHttp2SessionDataChunkOverhead = 128;
+
 // These are the standard HTTP/2 defaults as specified by the RFC
 constexpr uint32_t DEFAULT_SETTINGS_HEADER_TABLE_SIZE = 4096;
 constexpr uint32_t DEFAULT_SETTINGS_ENABLE_PUSH = 1;
@@ -75,9 +83,8 @@ constexpr int kSessionStateClosing = 0x8;
 constexpr int kSessionStateSending = 0x10;
 constexpr int kSessionStateWriteInProgress = 0x20;
 constexpr int kSessionStateReadingStopped = 0x40;
-constexpr int kSessionStateReceivePaused = 0x80;
-constexpr int kSessionStateReceiving = 0x100;
-constexpr int kSessionStateClosePending = 0x200;
+constexpr int kSessionStateReceiving = 0x80;
+constexpr int kSessionStateClosePending = 0x100;
 
 // The Padding Strategy determines the method by which extra padding is
 // selected for HEADERS and DATA frames. These are configurable via the
@@ -147,12 +154,19 @@ using Http2Headers = NgHeaders<Http2HeadersTraits>;
 using Http2RcBufferPointer = NgRcBufPointer<Http2RcBufferPointerTraits>;
 
 struct NgHttp2StreamWrite : public MemoryRetainer {
+  // Completed once all buffers from the request have been consumed.
   BaseObjectPtr<AsyncWrap> req_wrap;
+  // Retains the request's buffers without completing it.
+  BaseObjectPtr<AsyncWrap> buffer_owner;
   uv_buf_t buf;
 
   inline explicit NgHttp2StreamWrite(uv_buf_t buf_) : buf(buf_) {}
-  inline NgHttp2StreamWrite(BaseObjectPtr<AsyncWrap> req_wrap, uv_buf_t buf_) :
-      req_wrap(std::move(req_wrap)), buf(buf_) {}
+  inline NgHttp2StreamWrite(BaseObjectPtr<AsyncWrap> req_wrap,
+                            BaseObjectPtr<AsyncWrap> buffer_owner,
+                            uv_buf_t buf_)
+      : req_wrap(std::move(req_wrap)),
+        buffer_owner(std::move(buffer_owner)),
+        buf(buf_) {}
 
   void MemoryInfo(MemoryTracker* tracker) const override;
   SET_MEMORY_INFO_NAME(NgHttp2StreamWrite)
@@ -452,6 +466,7 @@ class Http2Stream : public AsyncWrap,
   static void Priority(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void PushPromise(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void RefreshState(const v8::FunctionCallbackInfo<v8::Value>& args);
+  static void ConsumeInbound(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void Info(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void Trailers(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void Respond(const v8::FunctionCallbackInfo<v8::Value>& args);
@@ -498,11 +513,17 @@ class Http2Stream : public AsyncWrap,
   uint64_t retained_headers_length_ = 0;
   std::vector<Http2Header> current_headers_;
 
-  // This keeps track of the amount of data read from the socket while the
-  // socket was in paused mode. When `ReadStart()` is called (and not before
-  // then), we tell nghttp2 that we consumed that data to get proper
-  // backpressure handling.
-  size_t inbound_consumed_data_while_paused_ = 0;
+  // The amount of data handed to JS that has not been reported as consumed.
+  uint64_t inbound_consumed_data_ = 0;
+  std::queue<uint64_t> inbound_data_chunks_;
+
+  // DATA delivered while the stream is paused. ReadStart reports this to
+  // nghttp2 to restore flow-control credit independently of JS consumption.
+  uint64_t inbound_consumed_data_while_paused_ = 0;
+
+  // The memory charged against maxSessionMemory_ for DATA handed to JS that
+  // has not been reported as consumed. Released on consumption or destruction.
+  uint64_t inbound_consumed_data_memory_ = 0;
 
   // Outbound Data... This is the data written by the JS layer that is
   // waiting to be written out to the socket.
@@ -659,7 +680,6 @@ class Http2Session : public AsyncWrap,
   IS_FLAG(sending, kSessionStateSending)
   IS_FLAG(write_in_progress, kSessionStateWriteInProgress)
   IS_FLAG(reading_stopped, kSessionStateReadingStopped)
-  IS_FLAG(receive_paused, kSessionStateReceivePaused)
   IS_FLAG(receiving, kSessionStateReceiving)
   IS_FLAG(close_pending, kSessionStateClosePending)
 
@@ -670,6 +690,10 @@ class Http2Session : public AsyncWrap,
 
   // Stop reading if nghttp2 doesn't want to anymore.
   void MaybeStopReading();
+
+  // Restart reading if the session was stopped because of the memory limit and
+  // can now make progress.
+  void MaybeStartReading();
 
   // Returns pointer to the stream, or nullptr if stream does not exist
   BaseObjectPtr<Http2Stream> FindStream(int32_t id);
@@ -752,6 +776,8 @@ class Http2Session : public AsyncWrap,
   BaseObjectPtr<Http2Ping> PopPing();
   bool AddPing(const uint8_t* data, v8::Local<v8::Function> callback);
   bool HasPendingData() const;
+  bool HasStreamsAbandonedByNghttp2() const;
+  bool IsFlushingBeforeClose() const;
 
   BaseObjectPtr<Http2Settings> PopSettings();
   bool AddSettings(v8::Local<v8::Function> callback);
@@ -763,6 +789,14 @@ class Http2Session : public AsyncWrap,
   void DecrementCurrentSessionMemory(uint64_t amount) {
     DCHECK_LE(amount, current_session_memory_);
     current_session_memory_ -= amount;
+  }
+
+  // Called by a stream when JS requests more DATA, to keep
+  // inbound_queued_data_memory_ (which drives connection-level backpressure)
+  // in sync. The caller is responsible for also calling
+  // DecrementCurrentSessionMemory for the same amount.
+  void DecrementInboundQueuedDataMemory(uint64_t amount) {
+    inbound_queued_data_memory_ -= amount;
   }
 
   void UpdateLocalCustomSettings(size_t count_,
@@ -833,6 +867,9 @@ class Http2Session : public AsyncWrap,
   void DecrefHeaders(const nghttp2_frame* frame);
 
   // nghttp2 callbacks
+  static int OnBeginFrame(nghttp2_session* session,
+                          const nghttp2_frame_hd* hd,
+                          void* user_data);
   static int OnBeginHeadersCallback(
       nghttp2_session* session,
       const nghttp2_frame* frame,
@@ -923,6 +960,11 @@ class Http2Session : public AsyncWrap,
   // The maximum amount of memory allocated for this session
   uint64_t max_session_memory_ = kDefaultMaxSessionMemory;
   uint64_t current_session_memory_ = 0;
+  // The portion of current_session_memory_ that is held by inbound DATA frames
+  // queued in stream readable buffers while the streams are paused. Used to
+  // apply connection-level backpressure (stop reading) once the session cannot
+  // afford to buffer more.
+  uint64_t inbound_queued_data_memory_ = 0;
   // The amount of memory allocated by nghttp2 internals
   uint64_t current_nghttp2_memory_ = 0;
 
@@ -942,7 +984,6 @@ class Http2Session : public AsyncWrap,
   // will be set. stream_buf_ab_ is lazily created from stream_buf_allocation_.
   v8::Global<v8::ArrayBuffer> stream_buf_ab_;
   std::unique_ptr<v8::BackingStore> stream_buf_allocation_;
-  size_t stream_buf_offset_ = 0;
   // Custom error code for errors that originated inside one of the callbacks
   // called by nghttp2_session_mem_recv.
   const char* custom_recv_error_code_ = nullptr;
@@ -988,8 +1029,14 @@ class Http2Session : public AsyncWrap,
 
   // Flag to indicate that JavaScript has initiated a graceful closure
   bool graceful_close_initiated_ = false;
-  bool goaway_initiated_ = false;
+  // Number of GOAWAY frames queued by Goaway() that have not been sent yet.
+  // Any other GOAWAY sent while the session is not closing was queued by
+  // nghttp2 itself when it terminated the session.
+  size_t pending_goaway_count_ = 0;
   bool internal_goaway_sent_ = false;
+
+  // Set if a receive is aborted part-way through (and so should stop early)
+  bool receive_aborted_ = false;
 };
 
 struct Http2SessionPerformanceEntryTraits {

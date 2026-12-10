@@ -37,6 +37,11 @@ class SecureContext final : public BaseObject {
   using KeylogCb = void (*)(const SSL*, const char*);
   using NewSessionCb = int (*)(SSL*, SSL_SESSION*);
   using SelectSNIContextCb = int (*)(SSL*, int*, void*);
+#ifdef OPENSSL_IS_BORINGSSL
+  using ClientHelloCb = ssl_select_cert_result_t (*)(const SSL_CLIENT_HELLO*);
+#else
+  using ClientHelloCb = int (*)(SSL*, int*, void*);
+#endif
 
   ~SecureContext() override;
 
@@ -48,6 +53,14 @@ class SecureContext final : public BaseObject {
   static SecureContext* Create(Environment* env);
 
   const ncrypto::SSLCtxPointer& ctx() const { return ctx_; }
+  // True if CA certificates were added with addCACert(), as opposed to the
+  // context relying on the default root store.
+  bool has_own_ca() const { return has_own_ca_; }
+  const std::string& session_id_context() const {
+    return session_id_context_;
+  }
+  // True if a CRL was added with addCRL().
+  bool has_own_crl() const { return has_own_crl_; }
 
   // Non-const ctx() that allows for non-default initialization of
   // the SecureContext.
@@ -59,6 +72,7 @@ class SecureContext final : public BaseObject {
   void SetKeylogCallback(KeylogCb cb);
   void SetNewSessionCallback(NewSessionCb cb);
   void SetSelectSNIContextCallback(SelectSNIContextCb cb);
+  void SetClientHelloCallback(ClientHelloCb cb);
 
   inline const ncrypto::X509Pointer& issuer() const { return issuer_; }
   inline const ncrypto::X509Pointer& cert() const { return cert_; }
@@ -72,6 +86,17 @@ class SecureContext final : public BaseObject {
 
   void SetX509StoreFlag(unsigned long flags);  // NOLINT(runtime/int)
   X509_STORE* GetCertStoreOwnedByThisSecureContext();
+
+#ifdef OPENSSL_IS_BORINGSSL
+  bool AddVerifyCRLs(SSL* ssl) const;
+  static void ClearVerifyCRLs(SSL* ssl);
+#else
+  // Returns a trust store made of the certificates and CRLs of `source`, the
+  // trust store of `trust`, and the CRLs of this context. The store is cached
+  // until `source`, `trust` or this context change. Returns nullptr on
+  // failure.
+  X509_STORE* GetStoreWithCRLs(X509_STORE* source, const SecureContext* trust);
+#endif
 
   // TODO(joyeecheung): track the memory used by OpenSSL types
   SET_NO_MEMORY_INFO()
@@ -99,6 +124,7 @@ class SecureContext final : public BaseObject {
 #endif  // !OPENSSL_NO_ENGINE
   static void SetCert(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void AddCACert(const v8::FunctionCallbackInfo<v8::Value>& args);
+  static void UseOwnCA(const v8::FunctionCallbackInfo<v8::Value>& args);
   static void SetAllowPartialTrustChain(
       const v8::FunctionCallbackInfo<v8::Value>& args);
   static void AddCRL(const v8::FunctionCallbackInfo<v8::Value>& args);
@@ -164,10 +190,25 @@ class SecureContext final : public BaseObject {
   ncrypto::X509Pointer issuer_;
   // Non-owning cache for SSL_CTX_get_cert_store(ctx_.get())
   X509_STORE* own_cert_store_cache_ = nullptr;
+  bool has_own_ca_ = false;
+  std::string session_id_context_;
 #ifndef OPENSSL_NO_ENGINE
   bool client_cert_engine_provided_ = false;
   ncrypto::EnginePointer private_key_engine_;
 #endif  // !OPENSSL_NO_ENGINE
+  bool has_own_crl_ = false;
+#ifdef OPENSSL_IS_BORINGSSL
+  // BoringSSL stores do not expose CRLs for enumeration.
+  bssl::UniquePtr<STACK_OF(X509_CRL)> own_crls_;
+#else
+  uint64_t cert_store_generation_ = 0;
+  // Cache for GetStoreWithCRLs(). `crl_store_source_` holds a reference so
+  // that its address cannot be reused while it is part of the cache key.
+  ncrypto::DeleteFnPtr<X509_STORE, X509_STORE_free> crl_store_;
+  ncrypto::DeleteFnPtr<X509_STORE, X509_STORE_free> crl_store_source_;
+  uint64_t crl_store_source_generation_ = 0;
+  uint64_t crl_store_generation_ = 0;
+#endif
 
   unsigned char ticket_key_name_[16];
   unsigned char ticket_key_aes_[16];
