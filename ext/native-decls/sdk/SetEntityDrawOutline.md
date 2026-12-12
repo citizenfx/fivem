@@ -10,7 +10,9 @@ game: gta5
 void SET_ENTITY_DRAW_OUTLINE(Entity entity, BOOL enabled);
 ```
 
-Draws an outline around a given entity. This function supports SDK infrastructure and is not intended to be used directly from your code.
+Draws an outline around a given entity. The outline is removed when the resource that enabled it stops.
+
+Which parts of the entity are outlined depends on the render technique group, see [`SET_ENTITY_DRAW_OUTLINE_RENDER_TECHNIQUE`](#_0x68DFF2DD).
 
 ## Parameters
 
