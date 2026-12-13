@@ -2,10 +2,10 @@
 set -e
 
 # workaround for native-doc-tooling being broken on linux node due to node-ffi-napi
-cd ext/native-doc-tooling/
-git fetch --depth=1000
-git checkout 272dbe87ad0b24f63fe1458305ea99984c82d557
-cd ../../
+#cd ext/native-doc-tooling/
+#git fetch --depth=1000
+#git checkout 272dbe87ad0b24f63fe1458305ea99984c82d557
+#cd ../../
 
 adduser -D -u 1000 build
 chown -R build:build .

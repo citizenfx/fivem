@@ -5,13 +5,17 @@ return {
 		includedirs { "../vendor/nghttp2/lib/includes/" }
 
 		defines { '_SSIZE_T_DEFINED=1', '_U_=', 'NGHTTP2_STATICLIB' }
-		
-		if os.istarget('windows') then
+				if os.istarget('windows') then
 			defines 'ssize_t=__int64'
 		else
 			-- check if this is a glibc distro
 			local succ, status, code = os.execute('ldd --version | grep -c "Free Software Foundation"')
 			
+			-- Previously not having these caused warnings (-Wimplicit-function-declaration) 
+			-- now in clang 16 and above its an error
+			defines { 'HAVE_ARPA_INET_H', 'HAVE_NETINET_IN_H' }
+
+
 			if code ~= 0 then
 				defines 'ssize_t=long'
 			end

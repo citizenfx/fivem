@@ -31,7 +31,6 @@
 // Settings common to all but Windows
 
 #define __declspec(x) __attribute__ ((x))
-#define dllimport
 #define novtable /* no novtable equivalent */
 #define __assume(x) do { if (!(x)) __builtin_unreachable(); } while (false)
 #define CASABLANCA_UNREFERENCED_PARAMETER(x) (void)x
@@ -74,9 +73,17 @@
 #define _ASYNCRTIMP
 #else
 #ifdef _ASYNCRT_EXPORT
+#ifdef _WIN32
 #define _ASYNCRTIMP __declspec(dllexport)
 #else
+#define _ASYNCRTIMP __attribute__((visibility("default")))
+#endif
+#else
+#ifdef _WIN32
 #define _ASYNCRTIMP __declspec(dllimport)
+#else
+#define _ASYNCRTIMP
+#endif
 #endif
 #endif
 

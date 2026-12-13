@@ -12,16 +12,18 @@ YARN=yarn
 [ "$OS" != "Windows_NT" ] && NODE=/tmp/node/node/bin/node
 YARN="$NODE $ROOT/yarn_cli.js --mutex network"
 
-[ "$OS" == "Windows_NT" ] && curl -z node.exe -Lo node.exe https://cfx-content.akamaized.net/mirrors/vendor/node/v12.22.12/node.exe --http1.1
+
+rm -rf /tmp/node
+
+[ "$OS" == "Windows_NT" ] && curl -z node.exe -Lo node.exe https://nodejs.org/dist/v26.15.0/win-x64/node.exe --http1.1
 [ "$OS" != "Windows_NT" ] && mkdir /tmp/node && \
-	curl -Lo /tmp/node/node.tar.gz https://cfx-content.akamaized.net/mirrors/vendor/node/v12.22.12/node-v12.22.12-linux-x64-musl.tar.gz && \
+	curl -Lo /tmp/node/node.tar.gz https://unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-x64-musl.tar.xz && \
 	tar -C /tmp/node -xf /tmp/node/node.tar.gz && \
 	mv /tmp/node/node-* /tmp/node/node
 
 # install yarn deps
 cd $ROOT/../native-doc-tooling/
 
-$YARN global add node-gyp@9.3.1
 $YARN
 
 cd $ROOT/../natives/
@@ -37,6 +39,9 @@ cd out
 
 # setup clang and build
 [ "$OS" == "Windows_NT" ] && cp -a $ROOT/libclang.dll $PWD/libclang.dll || true
+
+cd $ROOT/../native-doc-tooling/
+$NODE --test tests/ 
 $NODE $ROOT/../native-doc-tooling/index.js $ROOT/../native-decls/
 
 mkdir -p $ROOT/../natives/inp/ || true
