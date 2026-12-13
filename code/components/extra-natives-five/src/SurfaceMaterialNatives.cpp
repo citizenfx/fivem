@@ -7,12 +7,14 @@
 
 #include <StdInc.h>
 #include <Hooking.h>
+#include <om/core.h>
 #include <Resource.h>
 #include <ScriptEngine.h>
 #include <fxScripting.h>
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <vector>
 
@@ -54,6 +56,8 @@ MaterialManager** FindManager()
 	{
 		return nullptr;
 	}
+
+	// Verify the preceding RIP-relative load of the manager before resolving it.
 	auto load = matches.get(0).get<uint8_t>(-22);
 	if (load[0] != 0x48 || load[1] != 0x8B || load[2] != 0x15)
 	{
@@ -128,27 +132,27 @@ struct Overrides
 	}
 };
 
+// One entry per resource and field. Repeated writes move the owner to the
+// back so stopping resources out of order preserves the latest active value.
 std::map<Key, Overrides> overrides;
 
-bool Reset(const Key& key, fx::Resource* owner)
+void RemoveOverrides(fx::Resource* owner)
 {
-	auto it = overrides.find(key);
-	if (it == overrides.end() || !it->second.Remove(owner))
+	for (auto it = overrides.begin(); it != overrides.end();)
 	{
-		return false;
-	}
+		auto& state = it->second;
+		if (!state.Remove(owner))
+		{
+			++it;
+			continue;
+		}
 
-	auto& state = it->second;
-	auto target = Resolve(key);
-	if (target)
-	{
-		*target = state.changes.empty() ? state.original : state.changes.back().value;
+		if (auto target = Resolve(it->first))
+		{
+			*target = state.changes.empty() ? state.original : state.changes.back().value;
+		}
+		it = state.changes.empty() ? overrides.erase(it) : std::next(it);
 	}
-	if (state.changes.empty())
-	{
-		overrides.erase(it);
-	}
-	return target != nullptr;
 }
 }
 
@@ -158,11 +162,7 @@ static InitFunction initFunction([]()
 	{
 		resource->OnStop.Connect([resource]()
 		{
-			for (auto it = overrides.begin(); it != overrides.end();)
-			{
-				auto key = (it++)->first;
-				Reset(key, resource);
-			}
+			RemoveOverrides(resource);
 		});
 	});
 
@@ -189,10 +189,5 @@ static InitFunction initFunction([]()
 		state.changes.push_back({ owner, value });
 		*target = value;
 		context.SetResult<bool>(true);
-	});
-
-	fx::ScriptEngine::RegisterNativeHandler("RESET_SURFACE_MATERIAL_FLOAT", [](fx::ScriptContext& context)
-	{
-		context.SetResult<bool>(Reset(GetKey(context), GetOwner()));
 	});
 });

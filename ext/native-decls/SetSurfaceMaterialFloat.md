@@ -10,13 +10,13 @@ game: gta5
 BOOL SET_SURFACE_MATERIAL_FLOAT(int materialIndex, char* fieldName, float value);
 ```
 
-Overrides a floating-point property for all uses of this surface material on this client. The latest write wins. Stopping the owning resource or calling `RESET_SURFACE_MATERIAL_FLOAT` restores the previous active override or the original value. The change lasts only in memory.
+Overrides a surface material field for the entire client. The most recent override applies until its resource stops. The previous override or the original value then takes effect.
 
 ## Parameters
 
-* **materialIndex**: Zero-based materials.dat row index, as returned by `GET_VEHICLE_WHEEL_SURFACE_MATERIAL`.
-* **fieldName**: Case-insensitive name of the field. Supported names are `RAGE_FRICTION`, `RAGE_ELASTICITY`, `DENSITY`, `TYRE_GRIP`, `WET_GRIP`, `TYRE_DRAG`, `TOP_SPEED_MULT`, `SOFTNESS` and `NOISINESS`.
-* **value**: Finite number. Only `WET_GRIP` accepts negative values.
+* **materialIndex**: The material index returned by `GET_VEHICLE_WHEEL_SURFACE_MATERIAL`.
+* **fieldName**: One of `RAGE_FRICTION`, `RAGE_ELASTICITY`, `DENSITY`, `TYRE_GRIP`, `WET_GRIP`, `TYRE_DRAG`, `TOP_SPEED_MULT`, `SOFTNESS` or `NOISINESS` (case-insensitive).
+* **value**: The new value. Only `WET_GRIP` accepts negative values.
 
 ## Return value
 
@@ -25,9 +25,6 @@ True if the override was applied.
 ## Examples
 
 ```lua
--- DIRT_TRACK on GTA V build 3889. Use the same speed multiplier as tarmac.
-local dirt = 35
-SetSurfaceMaterialFloat(dirt, "TOP_SPEED_MULT", 1.0)
--- Optionally remove the additional rolling resistance on this surface.
-SetSurfaceMaterialFloat(dirt, "TYRE_DRAG", 0.0)
+-- Use the same speed multiplier on dirt tracks as on tarmac.
+SetSurfaceMaterialFloat(35, 'TOP_SPEED_MULT', 1.0)
 ```
