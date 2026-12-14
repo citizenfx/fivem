@@ -43,7 +43,7 @@ static uint32_t g_cacheEntrySkeletonOffset;
 static uint32_t g_dynamicComponentOffset;
 static uint32_t g_dynamicComponentSkeletonOffset;
 
-static std::recursive_mutex g_componentMutex;
+static std::mutex g_componentMutex;
 
 class VehicleComponentVisibilityExtension : public rage::fwExtension
 {
@@ -203,17 +203,10 @@ static int FindBoneByName(rage::crSkeleton* skeleton, uint32_t boneCount, const 
 	return -1;
 }
 
-struct SavedBoneMatrix
-{
-	uint32_t index;
-	rage::Mat34V matrix;
-};
-
 /// @param skeleton validated skeleton
 /// @param boneCount validated bone count
 /// @param extension visibility state of the vehicle
-/// @param saved receives the original matrices of every zeroed bone
-static void HideBones(rage::crSkeleton* skeleton, uint32_t boneCount, const VehicleComponentVisibilityExtension* extension, std::vector<SavedBoneMatrix>& saved)
+static void HideBones(rage::crSkeleton* skeleton, uint32_t boneCount, const VehicleComponentVisibilityExtension* extension)
 {
 	thread_local std::vector<bool> hidden;
 	hidden.assign(boneCount, false);
@@ -229,7 +222,6 @@ static void HideBones(rage::crSkeleton* skeleton, uint32_t boneCount, const Vehi
 		}
 
 		hidden[i] = true;
-		saved.push_back({ i, skeleton->m_objects[i] });
 		skeleton->m_objects[i] = DirectX::XMMATRIX{ DirectX::g_XMZero, DirectX::g_XMZero, DirectX::g_XMZero, DirectX::g_XMZero };
 	}
 }
@@ -238,46 +230,22 @@ static void* (*g_origVehicleAddToDrawList)(void* drawHandler, fwEntity* entity, 
 
 static void* VehicleAddToDrawList(void* drawHandler, fwEntity* entity, void* params)
 {
-	auto extension = entity ? entity->GetExtension<VehicleComponentVisibilityExtension>() : nullptr;
-
-	if (!extension)
+	if (auto extension = entity ? entity->GetExtension<VehicleComponentVisibilityExtension>() : nullptr)
 	{
-		return g_origVehicleAddToDrawList(drawHandler, entity, params);
+		std::unique_lock lock(g_componentMutex);
+
+		if (extension->HasHidden())
+		{
+			auto skeleton = GetEntitySkeleton(entity);
+
+			if (auto boneCount = GetValidatedBoneCount(skeleton))
+			{
+				HideBones(skeleton, boneCount, extension);
+			}
+		}
 	}
 
-	std::unique_lock lock(g_componentMutex);
-
-	if (!extension->HasHidden())
-	{
-		lock.unlock();
-		return g_origVehicleAddToDrawList(drawHandler, entity, params);
-	}
-
-	auto skeleton = GetEntitySkeleton(entity);
-	auto boneCount = GetValidatedBoneCount(skeleton);
-
-	if (boneCount == 0)
-	{
-		lock.unlock();
-		return g_origVehicleAddToDrawList(drawHandler, entity, params);
-	}
-
-	thread_local std::vector<SavedBoneMatrix> saved;
-	size_t savedStart = saved.size();
-
-	HideBones(skeleton, boneCount, extension, saved);
-
-	auto result = g_origVehicleAddToDrawList(drawHandler, entity, params);
-
-	for (size_t i = saved.size(); i > savedStart; i--)
-	{
-		const auto& entry = saved[i - 1];
-		skeleton->m_objects[entry.index] = entry.matrix;
-	}
-
-	saved.resize(savedStart);
-
-	return result;
+	return g_origVehicleAddToDrawList(drawHandler, entity, params);
 }
 
 /// @param context script context whose first argument is a vehicle handle
