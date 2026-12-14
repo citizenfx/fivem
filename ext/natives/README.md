@@ -2,8 +2,10 @@
 A suite of Lua tools to transform native function declarations into actual code.
 
 ## Invoking
-* `make` on Windows (use MSYS2 Make).
-* Manual command invocation on Linux (see Linux build script)
+* `py -3 ext/natives/build_natives.py` on Windows, or `python3 ext/natives/build_natives.py` on Linux.
+  Only outputs that are older than their inputs are regenerated; use `--force` to regenerate everything.
+* `--server-only --server-dist <dir>` generates just what the Linux server build needs (used by the Linux build script).
+* Run with `--help` for all options.
 
 ## Manually invoking
 ```

@@ -51,7 +51,7 @@ apk add --no-cache curl=7.72.0-r99 libssl1.1@v316 libcrypto1.1@v316 mbedtls@v312
 apk add --no-cache openssl-dev@v316 mbedtls-dev@v312 dotnet6-sdk@v320c
 
 # install compile-time dependencies
-apk add --no-cache --virtual .dev-deps lld~=${LLVM_VERSION} curl-dev=7.72.0-r99 clang-dev~=${LLVM_VERSION} clang~=${LLVM_VERSION} build-base linux-headers openssl1.1-compat-dev python3 py3-pip py3-virtualenv lua5.3 lua5.3-dev mono-reference-assemblies=5.16.1.0-r9991 mono-dev=5.16.1.0-r9991 libmono=5.16.1.0-r9991 mono-corlib=5.16.1.0-r9991 mono=5.16.1.0-r9991 mono-reference-assemblies-4.x=5.16.1.0-r9991 mono-reference-assemblies-facades=5.16.1.0-r9991 mono-csc=5.16.1.0-r9991 mono-runtime=5.16.1.0-r9991 c-ares-dev v8-dev~=9.3 clang-libs~=${LLVM_VERSION} git
+apk add --no-cache --virtual .dev-deps lld~=${LLVM_VERSION} curl-dev=7.72.0-r99 clang-dev~=${LLVM_VERSION} clang~=${LLVM_VERSION} build-base linux-headers openssl1.1-compat-dev python3 py3-pip py3-virtualenv lua5.3 lua5.3-dev mono-reference-assemblies=5.16.1.0-r9991 mono-dev=5.16.1.0-r9991 libmono=5.16.1.0-r9991 mono-corlib=5.16.1.0-r9991 mono=5.16.1.0-r9991 mono-reference-assemblies-4.x=5.16.1.0-r9991 mono-reference-assemblies-facades=5.16.1.0-r9991 mono-csc=5.16.1.0-r9991 mono-runtime=5.16.1.0-r9991 c-ares-dev v8-dev~=9.3 clang-libs~=${LLVM_VERSION} git nodejs
 
 #dotnet nuget add source 'https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-eng/nuget/v3/index.json' \
 #  -n dotnet-eng --configfile ~/.nuget/NuGet/NuGet.Config

@@ -53,7 +53,7 @@ function Invoke-UploadClientSymbols {
         [CfxBuildTools] $Tools
     )
 
-    $rsync = $Tools.getRsync()
+    $symbolUploader = $Tools.getSymbolUploader()
     $symstore = $Tools.getSymstore()
     $dump_syms = $Tools.getDumpSyms()
 
@@ -179,30 +179,19 @@ function Invoke-UploadClientSymbols {
         Copy-SymstoreEntry $symUploadDir "${aliasPrefix}.exe" "${aliasPrefix}_DumpServer"
     }
 
-    # chdir to the directory to avoid converting path to what rsync would expect
     Push-Location $symUploadDir
         if ($Context.IsDryRun) {
             Write-Output "DRY RUN: Would upload symbols"
 
             (Get-Date).ToString() | Out-File -Encoding ascii $lastSymDateFilePath
         } else {
-            # remember current PATH content
-            $oldEnvPath = $env:PATH
-
-            # prepend PATH with MSYS2 bin dir so it can use it's own SSH
-            $msys2UsrBin = [IO.Path]::Combine($Tools.getMSYS2Root(), "usr\bin");
-            $env:PATH = "$msys2UsrBin;$env:PATH"
-
-            & $rsync -r -a -v -e $env:RSH_SYMBOLS_COMMAND ./ $env:SSH_SYMBOLS_TARGET
+            py -3 $symbolUploader $symUploadDir
             if ($LASTEXITCODE -ne 0) {
-                $Context.addBuildWarning("Failed to upload symbols, rsync failed")
+                $Context.addBuildWarning("Failed to upload symbols, upload_symbols.py failed")
             }
             else {
                 (Get-Date).ToString() | Out-File -Encoding ascii $lastSymDateFilePath
             }
-
-            # restore PATH
-            $env:PATH = $oldEnvPath
         }
 
     Pop-Location
