@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <chrono>
 #include <mutex>
+#include <optional>
 #include <queue>
 
 #include <ScriptEngine.h>
@@ -155,6 +156,8 @@ private:
 };
 
 ConVar<int> g_resourceDownloadConcurrency("cl_resourceDownloadConcurrency", ConVar_Archive, 8);
+ConVar<int> g_deferredDownloadConcurrency("cl_deferredDownloadConcurrency", ConVar_Archive, 2);
+ConVar<int> g_deferredStartBudgetMs("cl_deferredStartBudgetMs", ConVar_Archive, 4);
 
 const char* ConnectionStateName(NetLibrary::ConnectionState state)
 {
@@ -222,7 +225,16 @@ static void ThrottledConnectionProgress(const std::string& string, int count, in
 	nextProgress = { string, count, total, cancelable };
 }
 
-static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::string> requiredResources, NetLibrary* netLibrary)
+static void QueueDeferredProgressEvent(const std::string& resourceName, int mounted, int total)
+{
+	executeNextGameFrame.push([resourceName, mounted, total]()
+	{
+		auto eventManager = Instance<fx::ResourceManager>::Get()->GetComponent<fx::ResourceEventManagerComponent>();
+		eventManager->QueueEvent2("onClientDeferredResourceProgress", {}, resourceName, mounted, total);
+	});
+}
+
+static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::string> requiredResources, pplx::cancellation_token token, int concurrency, bool background)
 {
 	struct ProgressData
 	{
@@ -279,8 +291,7 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 		}
 	}
 
-	auto token = cts.get_token();
-	const int concurrency = std::clamp(g_resourceDownloadConcurrency.GetValue(), 1, 32);
+	concurrency = std::clamp(concurrency, 1, 32);
 	auto slots = std::make_shared<DownloadSlots>(concurrency);
 
 	std::vector<pplx::task<ResultTuple>> downloads;
@@ -290,7 +301,7 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 	{
 		auto resourceName = CrackResourceName(resourceUri);
 
-		downloads.push_back(slots->Acquire().then([manager, slots, token, progressCounter, resourceUri, resourceName]() -> pplx::task<ResultTuple>
+		downloads.push_back(slots->Acquire().then([manager, slots, token, background, progressCounter, resourceUri, resourceName]() -> pplx::task<ResultTuple>
 		{
 			if (token.is_canceled())
 			{
@@ -300,9 +311,9 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 			}
 
 			auto mounterRef = manager->GetMounterForUri(resourceUri);
-			static_cast<fx::CachedResourceMounter*>(mounterRef.GetRef())->AddStatusCallback(resourceName, [resourceName, progressCounter, countedDownload = std::make_shared<std::atomic<bool>>(false)](fx::CachedResourceMounter::StatusType statusType, int downloadCurrent, int downloadTotal)
+			static_cast<fx::CachedResourceMounter*>(mounterRef.GetRef())->AddStatusCallback(resourceName, [resourceName, token, background, progressCounter, countedDownload = std::make_shared<std::atomic<bool>>(false)](fx::CachedResourceMounter::StatusType statusType, int downloadCurrent, int downloadTotal)
 			{
-				if (cts.get_token().is_canceled())
+				if (token.is_canceled())
 				{
 					return;
 				}
@@ -312,13 +323,18 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 					progressCounter->downloaded++;
 				}
 
+				if (background)
+				{
+					return;
+				}
+
 				std::string_view statusTypeString = (statusType == fx::CachedResourceMounter::StatusType::Downloading) ? "Downloading" : "Verifying";
 
 				ThrottledConnectionProgress(fmt::sprintf("%s %s (%d of %d - %.2f/%.2f MiB)", statusTypeString, resourceName, progressCounter->current, progressCounter->total,
 					downloadCurrent / 1024.0f / 1024.0f, downloadTotal / 1024.0f / 1024.0f), progressCounter->current, progressCounter->total, true);
 			});
 
-			return manager->AddResourceWithError(resourceUri).then([slots, progressCounter, resourceName](pplx::task<ResourceResult> task)
+			return manager->AddResourceWithError(resourceUri).then([slots, background, progressCounter, resourceName](pplx::task<ResourceResult> task)
 			{
 				slots->Release();
 
@@ -334,7 +350,15 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 				}
 
 				int currentCount = progressCounter->current.fetch_add(1) + 1;
-				ThrottledConnectionProgress(fmt::sprintf("Mounted %s (%d of %d)", resourceName, currentCount, progressCounter->total), currentCount, progressCounter->total, true);
+
+				if (background)
+				{
+					QueueDeferredProgressEvent(resourceName, currentCount, progressCounter->total);
+				}
+				else
+				{
+					ThrottledConnectionProgress(fmt::sprintf("Mounted %s (%d of %d)", resourceName, currentCount, progressCounter->total), currentCount, progressCounter->total, true);
+				}
 
 				return ResultTuple{ resource, resourceName };
 			});
@@ -348,9 +372,130 @@ static pplx::task<std::vector<ResultTuple>> DownloadResources(std::vector<std::s
 		list = co_await pplx::when_all(downloads.begin(), downloads.end());
 	}
 
-	g_joinTiming.Mark("resource download loop done", fmt::sprintf("%d of %d resource.rpf downloaded, rest verified from cache, concurrency %d", progressCounter->downloaded.load(), progressCounter->total, concurrency));
+	g_joinTiming.Mark(background ? "deferred download loop done" : "resource download loop done", fmt::sprintf("%d of %d resource.rpf downloaded, rest verified from cache, concurrency %d", progressCounter->downloaded.load(), progressCounter->total, concurrency));
 
 	co_return list;
+}
+
+struct DeferredStartBatch
+{
+	std::vector<fwRefContainer<fx::Resource>> resources;
+	pplx::cancellation_token token = pplx::cancellation_token::none();
+	size_t next = 0;
+	int started = 0;
+};
+
+static std::mutex g_deferredMutex;
+static pplx::cancellation_token_source g_deferredCts;
+static std::optional<DeferredStartBatch> g_deferredStartBatch;
+
+static pplx::cancellation_token ResetDeferredDownloads()
+{
+	std::lock_guard _(g_deferredMutex);
+
+	g_deferredCts.cancel();
+	g_deferredCts = pplx::cancellation_token_source();
+
+	return g_deferredCts.get_token();
+}
+
+static void DownloadDeferredResources(std::vector<std::string> deferredResources)
+{
+	auto token = ResetDeferredDownloads();
+
+	g_joinTiming.Mark("deferred downloads begin", fmt::sprintf("%d resources", deferredResources.size()));
+
+	DownloadResources(std::move(deferredResources), token, g_deferredDownloadConcurrency.GetValue(), true).then([token](std::vector<ResultTuple> results)
+	{
+		if (token.is_canceled())
+		{
+			return;
+		}
+
+		DeferredStartBatch batch;
+		batch.token = token;
+
+		for (auto& [result, resourceName] : results)
+		{
+			if (!result)
+			{
+				trace("Deferred resource %s could not be loaded: %s\n", resourceName, result.error().Get());
+				continue;
+			}
+
+			batch.resources.push_back(*result);
+		}
+
+		executeNextGameFrame.push([batch]()
+		{
+			g_deferredStartBatch = batch;
+		});
+	});
+}
+
+static void StartDeferredResourcesStep(NetLibrary* netLibrary)
+{
+	if (!g_deferredStartBatch)
+	{
+		return;
+	}
+
+	auto& batch = *g_deferredStartBatch;
+
+	if (batch.token.is_canceled())
+	{
+		g_deferredStartBatch.reset();
+		return;
+	}
+
+	if (!Instance<ICoreGameInit>::Get()->GetGameLoaded() || netLibrary->GetConnectionState() != NetLibrary::CS_ACTIVE)
+	{
+		return;
+	}
+
+	if (batch.next == 0)
+	{
+		g_joinTiming.Mark("deferred resource start begin", fmt::sprintf("%d resources", batch.resources.size()));
+	}
+
+	fx::ResourceManager* manager = Instance<fx::ResourceManager>::Get();
+	const auto budgetEnd = std::chrono::steady_clock::now() + std::chrono::milliseconds(g_deferredStartBudgetMs.GetValue());
+
+	while (batch.next < batch.resources.size())
+	{
+		const auto& resource = batch.resources[batch.next++];
+
+		if (manager->GetResource(resource->GetName(), false).GetRef() != resource.GetRef())
+		{
+			continue;
+		}
+
+		if (resource->GetState() == fx::ResourceState::Started || resource->Start())
+		{
+			batch.started++;
+		}
+		else
+		{
+			trace("Couldn't start deferred resource %s.\n", resource->GetName());
+		}
+
+		if (std::chrono::steady_clock::now() >= budgetEnd)
+		{
+			break;
+		}
+	}
+
+	if (batch.next < batch.resources.size())
+	{
+		return;
+	}
+
+	const int started = batch.started;
+	const int total = static_cast<int>(batch.resources.size());
+	g_deferredStartBatch.reset();
+
+	g_joinTiming.Mark("deferred resources started", fmt::sprintf("%d of %d", started, total));
+	manager->GetComponent<fx::ResourceEventManagerComponent>()->QueueEvent2("onClientDeferredResourcesStarted", {}, started, total);
 }
 
 namespace fx
@@ -575,6 +720,7 @@ void NetLibraryResourcesComponent::UpdateResources(const std::string& updateList
 		fx::ResourceManager* manager = Instance<fx::ResourceManager>::Get();
 
 		std::vector<std::string> requiredResources;
+		std::vector<std::string> deferredResources;
 		size_t manifestFileCount = 0;
 		size_t manifestStreamFileCount = 0;
 
@@ -712,6 +858,14 @@ void NetLibraryResourcesComponent::UpdateResources(const std::string& updateList
 					}
 				}
 
+				auto deferredIt = resource.FindMember("deferred");
+
+				if (fullUpdate && deferredIt != resource.MemberEnd() && deferredIt->value.IsBool() && deferredIt->value.GetBool())
+				{
+					deferredResources.push_back(uri);
+					continue;
+				}
+
 				formattedResources << resourceName << " ";
 
 				if (formatCount >= 10)
@@ -724,6 +878,11 @@ void NetLibraryResourcesComponent::UpdateResources(const std::string& updateList
 			}
 
 			trace("Required resources: %s\n", formattedResources.str());
+
+			if (!deferredResources.empty())
+			{
+				trace("Deferred resources: %d, downloaded after the critical set has started\n", deferredResources.size());
+			}
 		}
 
 		// failure should reset the requested resource, instead
@@ -735,13 +894,13 @@ void NetLibraryResourcesComponent::UpdateResources(const std::string& updateList
 
 		if (fullUpdate)
 		{
-			g_joinTiming.Mark("manifest parsed", fmt::sprintf("%d resources, %d files, %d stream files", requiredResources.size(), manifestFileCount, manifestStreamFileCount));
+			g_joinTiming.Mark("manifest parsed", fmt::sprintf("%d resources (%d deferred), %d files, %d stream files", requiredResources.size(), deferredResources.size(), manifestFileCount, manifestStreamFileCount));
 		}
 
 		// create download task cancellation token, so we can cancel downloads if we want
 		cts = pplx::cancellation_token_source();
 
-		DownloadResources(requiredResources, m_netLibrary).then([this, doneCb, fullUpdate](std::vector<ResultTuple> resources)
+		DownloadResources(requiredResources, cts.get_token(), g_resourceDownloadConcurrency.GetValue(), false).then([this, doneCb, fullUpdate, deferredResources](std::vector<ResultTuple> resources)
 		{
 			if (fullUpdate)
 			{
@@ -818,6 +977,14 @@ void NetLibraryResourcesComponent::UpdateResources(const std::string& updateList
 				fx::OnUnlockStreaming();
 			});
 
+			if (!deferredResources.empty())
+			{
+				executeNextGameFrame.push([deferredResources]()
+				{
+					DownloadDeferredResources(deferredResources);
+				});
+			}
+
 			doneCb();
 		},
 		cts.get_token());
@@ -857,6 +1024,8 @@ void NetLibraryResourcesComponent::AttachToObject(NetLibrary* netLibrary)
 	netLibrary->OnInitReceived.Connect([this](NetAddress address)
 	{
 		g_netAddress = address;
+
+		ResetDeferredDownloads();
 
 		ThrottledConnectionProgress("Unloading content...", 0, 1, false);
 
@@ -908,6 +1077,8 @@ void NetLibraryResourcesComponent::AttachToObject(NetLibrary* netLibrary)
 				func();
 			}
 		}
+
+		StartDeferredResourcesStep(m_netLibrary);
 
 		static uint64_t lastDownloadTime;
 
@@ -984,6 +1155,7 @@ void NetLibraryResourcesComponent::AttachToObject(NetLibrary* netLibrary)
 	{
 		// cancel download tasks
 		cts.cancel();
+		ResetDeferredDownloads();
 
 		executeNextGameFrame.push([]()
 		{

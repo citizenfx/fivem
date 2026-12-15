@@ -26,6 +26,9 @@ public:
 	void Invalidate();
 
 	void AttachToObject(Resource* object) override;
+
+private:
+	bool IsDeferredDownloadAllowed();
 };
 }
 

@@ -13,9 +13,71 @@
 #include <KeyedRateLimiter.h>
 
 #include <regex>
+#include <set>
+#include <unordered_map>
 
 extern std::shared_mutex g_resourceStartOrderLock;
 extern std::list<std::string> g_resourceStartOrder;
+
+static void KeepDeferredDependenciesImmediate(rapidjson::Value& resources, fx::ResourceManager* resman)
+{
+	std::unordered_map<std::string_view, rapidjson::Value*> byName;
+	std::vector<std::string> pending;
+
+	for (auto& entry : resources.GetArray())
+	{
+		std::string_view name{ entry["name"].GetString(), entry["name"].GetStringLength() };
+		byName.emplace(name, &entry);
+
+		if (!entry.HasMember("deferred"))
+		{
+			pending.emplace_back(name);
+		}
+	}
+
+	if (pending.size() == byName.size())
+	{
+		return;
+	}
+
+	std::set<std::string> visited;
+
+	while (!pending.empty())
+	{
+		auto name = std::move(pending.back());
+		pending.pop_back();
+
+		if (!visited.insert(name).second)
+		{
+			continue;
+		}
+
+		auto resource = resman->GetResource(name, false);
+
+		if (!resource.GetRef())
+		{
+			continue;
+		}
+
+		auto metaData = resource->GetComponent<fx::ResourceMetaDataComponent>();
+
+		for (const char* key : { "dependency", "dependencie" })
+		{
+			for (const auto& dependency : metaData->GetEntries(key))
+			{
+				auto it = byName.find(dependency.second);
+
+				if (it == byName.end())
+				{
+					continue;
+				}
+
+				it->second->RemoveMember("deferred");
+				pending.push_back(dependency.second);
+			}
+		}
+	}
+}
 
 static InitFunction initFunction([]()
 {
@@ -256,6 +318,8 @@ static InitFunction initFunction([]()
 
 			// then append any leftovers
 			resman->ForAllResources(appendResource);
+
+			KeepDeferredDependenciesImmediate(resources, resman);
 
 			retval.AddMember("fileServer", "https://%s/files", retval.GetAllocator());
 			retval.AddMember("resources", std::move(resources), retval.GetAllocator());
