@@ -25,10 +25,10 @@ echo "private_repo '../../fivem-private/'" >fivem/code/privates_config.lua
 cd $CURRENT_FOLDER_NAME
 
 # workaround for native-doc-tooling being broken on linux node due to node-ffi-napi
-cd ext/native-doc-tooling/
-git fetch --depth=1000
-git checkout 272dbe87ad0b24f63fe1458305ea99984c82d557
-cd ../../
+#cd ext/native-doc-tooling/
+#git fetch --depth=1000
+#git checkout 272dbe87ad0b24f63fe1458305ea99984c82d557
+#cd ../../
 
 cd ext/system-resources/
 /bin/sh build.sh

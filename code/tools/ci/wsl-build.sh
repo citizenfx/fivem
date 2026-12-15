@@ -17,7 +17,7 @@ ln -s $PWD/../ /src
 if [ "$COMMIT" != "$LAST_COMMIT" ]; then
 	cp -a tools/ci/docker-builder/proot_prepare.sh /tmp/setup_server.sh
 
-	SKIP_NATIVES=1 sh /tmp/setup_server.sh
+	sh /tmp/setup_server.sh
 
 	echo -n "$COMMIT" > /.fxs_commit
 fi

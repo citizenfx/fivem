@@ -48,70 +48,32 @@ class CfxBuildTools {
         return $this._dumpsyms
     }
 
-    [string] hidden $_MSYS2Root
-    [boolean] hidden $_MSYS2RootVerified = $false
-    [string] getMSYS2Root() {
-        if (!$this._MSYS2RootVerified) {
-            $msys2Root = "C:\msys64"
+    [string] hidden $_symbolUploader
+    [boolean] hidden $_symbolUploaderVerified = $false
+    [string] getSymbolUploader() {
+        if (!$this._symbolUploaderVerified) {
+            $this.ensurePython()
 
-            if ($env:MSYS2_ROOT) {
-                $msys2Root = $env:MSYS2_ROOT
+            $uploaderPath = $this.ctx.getPathInProject("code\tools\ci\upload_symbols.py")
+
+            if (!(Test-Path $uploaderPath)) {
+                throw "Symbol uploader not found at $uploaderPath"
             }
 
-            if (!(Test-Path $msys2Root)) {
-                throw "MSYS2 directory at $msys2Root does not exist"
+            py -3 -c "import paramiko" 2>&1 | Out-Null
+
+            if ($LASTEXITCODE -ne 0) {
+                Write-Host "paramiko is not installed, installing now"
+
+                py -3 -m pip install --quiet paramiko
+                Test-LastExitCode "Failed to install paramiko"
             }
 
-            $this._MSYS2Root = $msys2Root.TrimEnd("\")
-            $this._MSYS2RootVerified = $true
+            $this._symbolUploader = $uploaderPath
+            $this._symbolUploaderVerified = $true
         }
 
-        return $this._MSYS2Root
-    }
-
-    [string] hidden $_pacman
-    [boolean] hidden $_pacmanVerified = $false
-    [string] getPacman() {
-        if (!$this._pacmanVerified) {
-            $msys2Root = $this.getMSYS2Root()
-
-            $pacmanPath = "$msys2Root\usr\bin\pacman.exe"
-
-            if (!(Test-Path $pacmanPath)) {
-                throw "Pacman not found, make sure MSYS2 is installed"
-            }
-
-            $this._pacman = $pacmanPath
-            $this._pacmanVerified = $true
-        }
-
-        return $this._pacman
-    }
-
-    [string] hidden $_rsync
-    [boolean] hidden $_rsyncVerified = $false
-    [string] getRsync() {
-        if (!$this._rsyncVerified) {
-            $msys2Root = $this.getMSYS2Root()
-
-            $rsyncPath = "$msys2Root\usr\bin\rsync.exe"
-
-            if (!(Test-Path $rsyncPath)) {
-                $pacman = $this.getPacman()
-
-                Write-Host "Rsync is not installed, installing now"
-    
-                & $pacman --noconfirm --needed -Sy rsync
-                Test-LastExitCode "Failed to install rsync"
-
-                Write-Host "Rsync has been installed"
-            }
-
-            $this._rsync = $rsyncPath
-            $this._rsyncVerified = $true
-        }
-
-        return $this._rsync
+        return $this._symbolUploader
     }
 
     # Ensure we have a symstore.exe path from Windows Kit 10 Debuggers

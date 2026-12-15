@@ -1,4 +1,4 @@
-FROM alpine:3.16
+FROM alpine:3.25
 
 # Set the working directory in the container
 RUN mkdir -p /app

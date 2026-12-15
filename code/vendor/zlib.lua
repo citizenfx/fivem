@@ -18,6 +18,10 @@ return {
 
 		if os.istarget('windows') then
 			defines { "WIN32" }
+		else
+			-- Previously not having these caused warnings (-Wimplicit-function-declaration) 
+			-- now in clang 16 and above its an errors			
+			defines { 'HAVE_UNISTD_H' }
 		end
 	end
 }

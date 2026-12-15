@@ -456,4 +456,3 @@
 #include <botan/compiler.h>
 
 #endif
-
