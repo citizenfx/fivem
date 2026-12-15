@@ -40,6 +40,9 @@
 
 #ifdef GTA_FIVE
 #include <Local.h>
+#include <nutsnbolts.h>
+
+#include <shared_mutex>
 #endif
 
 #ifdef GTA_FIVE
@@ -2027,6 +2030,707 @@ static void (*g_assetOverridesCb)(uint32_t, const char*) = nullptr;
 
 static void (*g_assetOverridesRemovalCb)(uint32_t) = nullptr;
 
+static uint32_t RegisterNewStreamingFile(const std::string& file, const std::string& baseName, const std::string& tag, rage::fiCollection* rawStreamer)
+{
+	auto cstreaming = streaming::Manager::GetInstance();
+
+	uint32_t fileId = -1;
+	streaming::RegisterRawStreamingFile(&fileId, file.c_str(), true, baseName.c_str(), false);
+
+	if (fileId != -1)
+	{
+		auto& entry = cstreaming->Entries[fileId];
+		g_handleStack[fileId].push_front(entry.handle);
+
+		// only for 'real' rawStreamer (mod variant likely won't reregister)
+		if (streaming::IsRawHandle(entry.handle))
+		{
+#ifdef GTA_FIVE
+			if (auto rawEntry = rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle)))
+			{
+				// if timestamp is 0 then GetEntry triggers the invalidation as well
+				rawEntry->timestamp = 0;
+				rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle));
+			}
+#else
+			rage::pgRawStreamerInvalidateEntry(streaming::GetEntryIndex(entry.handle));
+#endif
+		}
+
+		g_handlesToTag[entry.handle] = tag;
+	}
+	else
+	{
+		trace("failed to reg %s? %d\n", baseName, fileId);
+	}
+
+	return fileId;
+}
+
+#ifdef GTA_FIVE
+static void FixCompressedStreamingFileSize(const std::string& file, uint32_t fileId, rage::fiCollection* rawStreamer)
+{
+	// verify whether the file is a zlib'd file from a real backing RPF7
+	// (length and resource value mismatching)
+	auto device = rage::fiDevice::GetDevice(file.c_str(), true);
+
+	if (device && fileId != -1)
+	{
+		rage::ResourceFlags resFlags;
+
+		if (device->GetResourceVersion(file.c_str(), &resFlags) == 0)
+		{
+			// we have to check using findData, as this currently uses the compressed size in vfs-core
+			rage::fiFindData fd;
+			auto findHandle = device->FindFirst(file.c_str(), &fd);
+
+			if (findHandle != -1)
+			{
+				device->FindClose(findHandle);
+
+				if (resFlags.flag1 != fd.fileSize)
+				{
+					auto& entry = streaming::Manager::GetInstance()->Entries[fileId];
+
+					// incorrect: fix it in the raw streamer
+					auto strEntry = rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle));
+					strEntry->fe.size = fd.fileSize;
+				}
+			}
+		}
+	}
+}
+
+struct LazyStreamingFile
+{
+	std::string file;
+	uint32_t tag;
+};
+
+struct LazyStreamingSlot
+{
+	uint32_t hash;
+	LazyStreamingFile file;
+};
+
+struct LazyStreamingStore
+{
+	const char* extension;
+	const char* convarName;
+	bool folderOnly;
+
+	ConVar<bool>* enabled = nullptr;
+	std::atomic<streaming::strStreamingModule*> module{ nullptr };
+	std::unordered_map<uint32_t, LazyStreamingFile> files;
+	std::unordered_map<uint32_t, LazyStreamingSlot> slots;
+	std::atomic<size_t> deferred{ 0 };
+	std::unique_ptr<std::atomic<uint32_t>[]> lastUse;
+	std::unique_ptr<std::atomic<bool>[]> pinned;
+	std::unique_ptr<std::atomic<bool>[]> used;
+	uint32_t size = 0;
+
+	uint64_t registrations = 0;
+	uint64_t releases = 0;
+	uint64_t fullMisses = 0;
+	std::atomic<uint64_t> offThreadHits{ 0 };
+	std::atomic<uint64_t> offThreadMisses{ 0 };
+};
+
+static LazyStreamingStore g_lazyStreamingStores[] = {
+	{ "ytd", "str_lazySlotsYtd", true },
+	{ "ydd", "str_lazySlotsYdd", true },
+	{ "yft", "str_lazySlotsYft", false },
+};
+
+static ConVar<int>* g_lazySlotsReleaseAt;
+static ConVar<int>* g_lazySlotsIdleTime;
+
+static std::shared_mutex g_lazyStreamingMutex;
+static std::vector<std::string> g_lazyStreamingTags;
+static std::unordered_map<std::string, uint32_t> g_lazyStreamingTagIndices;
+static std::atomic<uint32_t> g_lazyStreamingClock;
+static std::vector<uintptr_t> g_lazyTransientCallers;
+static bool g_lazyStreamingStoresReady;
+static bool g_registeringLazyStreamingFile;
+
+static uint32_t* (*g_origAssetStoreFindSlotFromHashKey)(streaming::strStreamingModule* store, uint32_t* outIndex, const uint32_t* hash);
+
+static uint32_t UpdateLazyStreamingClock()
+{
+	const uint32_t now = uint32_t(GetTickCount64() / 1000) + 1;
+	g_lazyStreamingClock.store(now, std::memory_order_relaxed);
+
+	return now;
+}
+
+static atPoolBase* GetAssetStorePool(streaming::strStreamingModule* store)
+{
+	return (atPoolBase*)((char*)store + 56);
+}
+
+static std::string GetLazyStreamingBaseName(const std::string& file)
+{
+	return GetBaseName(std::string(strrchr(file.c_str(), '/') + 1));
+}
+
+static void InitLazyStreamingStores()
+{
+	if (g_lazyStreamingStoresReady)
+	{
+		return;
+	}
+
+	g_lazyStreamingStoresReady = true;
+	UpdateLazyStreamingClock();
+
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		auto module = streaming::Manager::GetInstance()->moduleMgr.GetStreamingModule(lazyStore.extension);
+
+		if (!module)
+		{
+			continue;
+		}
+
+		lazyStore.size = uint32_t(GetAssetStorePool(module)->GetSize());
+		lazyStore.lastUse = std::make_unique<std::atomic<uint32_t>[]>(lazyStore.size);
+		lazyStore.pinned = std::make_unique<std::atomic<bool>[]>(lazyStore.size);
+		lazyStore.used = std::make_unique<std::atomic<bool>[]>(lazyStore.size);
+		lazyStore.module.store(module, std::memory_order_release);
+	}
+}
+
+static LazyStreamingStore* GetLazyStreamingStore(streaming::strStreamingModule* module)
+{
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		if (lazyStore.module.load(std::memory_order_acquire) == module)
+		{
+			return &lazyStore;
+		}
+	}
+
+	return nullptr;
+}
+
+static bool IsTransientLazyLookup()
+{
+	if (GetCurrentThreadId() != g_mainThreadId)
+	{
+		return false;
+	}
+
+	void* frames[8];
+	const USHORT count = RtlCaptureStackBackTrace(0, ULONG(std::size(frames)), frames, nullptr);
+
+	for (USHORT i = 0; i < count; i++)
+	{
+		if (std::binary_search(g_lazyTransientCallers.begin(), g_lazyTransientCallers.end(), uintptr_t(frames[i])))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static void TrackLazyStreamingLookup(LazyStreamingStore& lazyStore, uint32_t index)
+{
+	if (index >= lazyStore.size || lazyStore.lastUse[index].load(std::memory_order_relaxed) == 0)
+	{
+		return;
+	}
+
+	lazyStore.lastUse[index].store(g_lazyStreamingClock.load(std::memory_order_relaxed), std::memory_order_relaxed);
+
+	if (lazyStore.pinned[index].load(std::memory_order_relaxed))
+	{
+		return;
+	}
+
+	if (GetCurrentThreadId() != g_mainThreadId)
+	{
+		lazyStore.offThreadHits++;
+	}
+
+	if (!IsTransientLazyLookup())
+	{
+		lazyStore.pinned[index].store(true, std::memory_order_relaxed);
+	}
+}
+
+static bool IsLazyStreamingSlotInUse(streaming::strStreamingModule* store, uint32_t index)
+{
+	const uint32_t flags = streaming::Manager::GetInstance()->Entries[store->baseIdx + index].flags;
+	const uint32_t state = flags & 3;
+
+	return (flags & 0xFFFC) != 0 || state == 2 || state == 3 || store->GetNumRefs(index) != 0;
+}
+
+static bool ReleaseLazyStreamingSlot(LazyStreamingStore& lazyStore, streaming::strStreamingModule* store, uint32_t index)
+{
+	auto cstreaming = streaming::Manager::GetInstance();
+	const uint32_t fileId = store->baseIdx + index;
+
+	if (lazyStore.pinned[index].load(std::memory_order_relaxed) || IsLazyStreamingSlotInUse(store, index))
+	{
+		return false;
+	}
+
+	if ((cstreaming->Entries[fileId].flags & 3) == 1)
+	{
+		cstreaming->ReleaseObject(fileId);
+	}
+
+	if ((cstreaming->Entries[fileId].flags & 3) != 0 || !cstreaming->UnregisterObject(fileId))
+	{
+		return false;
+	}
+
+	store->RemoveSlot(index);
+
+	g_ourIndexes.erase(fileId);
+	g_handleStack.erase(fileId);
+	g_pendingRemovals.erase({ store, index });
+
+	lazyStore.lastUse[index].store(0, std::memory_order_relaxed);
+	lazyStore.pinned[index].store(false, std::memory_order_relaxed);
+	lazyStore.used[index].store(false, std::memory_order_relaxed);
+
+	std::unique_lock lock(g_lazyStreamingMutex);
+
+	if (auto node = lazyStore.slots.extract(index))
+	{
+		lazyStore.files[node.mapped().hash] = std::move(node.mapped().file);
+		lazyStore.deferred = lazyStore.files.size();
+	}
+
+	lazyStore.releases++;
+	return true;
+}
+
+static bool g_lazyHdMapHooked;
+
+static void ReleaseIdleLazyStreamingSlots(LazyStreamingStore& lazyStore, bool poolFull)
+{
+	auto store = lazyStore.module.load(std::memory_order_acquire);
+
+	if (!store || !g_lazySlotsReleaseAt || !g_lazyHdMapHooked)
+	{
+		return;
+	}
+
+	const uint32_t now = g_lazyStreamingClock.load(std::memory_order_relaxed);
+	const uint32_t idleTime = std::clamp(g_lazySlotsIdleTime->GetValue(), 1, 3600);
+	const uint32_t unusedIdleTime = std::max<uint32_t>(idleTime, 300);
+	const size_t releaseAt = std::clamp(g_lazySlotsReleaseAt->GetValue(), 0, 100);
+	const size_t lowWater = releaseAt > 5 ? releaseAt - 5 : 0;
+
+	auto pool = GetAssetStorePool(store);
+
+	if (releaseAt == 0 || (!poolFull && pool->GetCount() * 100 < pool->GetSize() * releaseAt))
+	{
+		return;
+	}
+
+	std::vector<std::pair<uint32_t, uint32_t>> candidates;
+
+	{
+		std::shared_lock lock(g_lazyStreamingMutex);
+
+		for (const auto& [index, slot] : lazyStore.slots)
+		{
+			if (lazyStore.pinned[index].load(std::memory_order_relaxed))
+			{
+				continue;
+			}
+
+			if (IsLazyStreamingSlotInUse(store, index))
+			{
+				lazyStore.lastUse[index].store(now, std::memory_order_relaxed);
+				lazyStore.used[index].store(true, std::memory_order_relaxed);
+				continue;
+			}
+
+			if ((streaming::Manager::GetInstance()->Entries[store->baseIdx + index].flags & 3) == 1)
+			{
+				lazyStore.used[index].store(true, std::memory_order_relaxed);
+			}
+
+			const uint32_t lastUse = lazyStore.lastUse[index].load(std::memory_order_relaxed);
+
+			if (now - lastUse >= (lazyStore.used[index].load(std::memory_order_relaxed) ? idleTime : unusedIdleTime))
+			{
+				candidates.emplace_back(lastUse, index);
+			}
+		}
+	}
+
+	std::sort(candidates.begin(), candidates.end());
+
+	size_t released = 0;
+
+	for (const auto& [lastUse, index] : candidates)
+	{
+		if (released > 0 && (released >= 1024 || pool->GetCount() * 100 < pool->GetSize() * lowWater))
+		{
+			break;
+		}
+
+		if (ReleaseLazyStreamingSlot(lazyStore, store, index))
+		{
+			released++;
+		}
+	}
+}
+
+static uint32_t RegisterLazyStreamingFile(LazyStreamingStore& lazyStore, uint32_t hash)
+{
+	auto store = lazyStore.module.load(std::memory_order_acquire);
+	LazyStreamingFile lazyFile;
+	std::string tag;
+
+	{
+		std::unique_lock lock(g_lazyStreamingMutex);
+
+		auto it = lazyStore.files.find(hash);
+
+		if (it == lazyStore.files.end())
+		{
+			return -1;
+		}
+
+		lazyFile = std::move(it->second);
+		tag = g_lazyStreamingTags[lazyFile.tag];
+		lazyStore.files.erase(it);
+		lazyStore.deferred = lazyStore.files.size();
+	}
+
+	const auto baseName = GetLazyStreamingBaseName(lazyFile.file);
+	const bool transient = IsTransientLazyLookup();
+	auto pool = GetAssetStorePool(store);
+
+	if (pool->GetCount() >= pool->GetSize())
+	{
+		ReleaseIdleLazyStreamingSlots(lazyStore, true);
+	}
+
+	if (pool->GetCount() >= pool->GetSize())
+	{
+		if (lazyStore.fullMisses++ == 0)
+		{
+			trace("str_lazySlots: the %s store is full, %s stays unregistered until a slot is released\n", lazyStore.extension, baseName);
+		}
+
+		std::unique_lock lock(g_lazyStreamingMutex);
+		lazyStore.files[hash] = std::move(lazyFile);
+		lazyStore.deferred = lazyStore.files.size();
+
+		return -1;
+	}
+
+	auto cstreaming = streaming::Manager::GetInstance();
+	const auto nameWithoutExt = baseName.substr(0, baseName.find_last_of('.'));
+
+	uint32_t strId = -1;
+	bool registered = false;
+
+	g_registeringLazyStreamingFile = true;
+	store->FindSlotFromHashKey(&strId, nameWithoutExt.c_str());
+
+	if (strId != -1 && cstreaming->Entries[strId + store->baseIdx].handle == 0)
+	{
+		const uint32_t fileId = strId + store->baseIdx;
+
+		g_ourIndexes.insert(fileId);
+		g_pendingRemovals.erase({ store, strId });
+
+		auto rawStreamer = getRawStreamer();
+		streaming::GetRawStreamerForFile(lazyFile.file.c_str(), &rawStreamer);
+
+		const uint32_t registeredId = RegisterNewStreamingFile(lazyFile.file, baseName, tag, rawStreamer);
+		FixCompressedStreamingFileSize(lazyFile.file, registeredId, rawStreamer);
+
+		registered = registeredId == fileId;
+	}
+
+	g_registeringLazyStreamingFile = false;
+
+	if (!registered)
+	{
+		trace("str_lazySlots: could not register %s on demand (slot %d)\n", baseName, int32_t(strId));
+		return strId;
+	}
+
+	lazyStore.lastUse[strId].store(g_lazyStreamingClock.load(std::memory_order_relaxed), std::memory_order_relaxed);
+	lazyStore.pinned[strId].store(!transient, std::memory_order_relaxed);
+	lazyStore.used[strId].store(false, std::memory_order_relaxed);
+	lazyStore.registrations++;
+
+	std::unique_lock lock(g_lazyStreamingMutex);
+	lazyStore.slots[strId] = { hash, std::move(lazyFile) };
+
+	return strId;
+}
+
+static uint32_t* AssetStoreFindSlotFromHashKey(streaming::strStreamingModule* store, uint32_t* outIndex, const uint32_t* hash)
+{
+	auto result = g_origAssetStoreFindSlotFromHashKey(store, outIndex, hash);
+	auto lazyStore = GetLazyStreamingStore(store);
+
+	if (!lazyStore)
+	{
+		return result;
+	}
+
+	if (*result != -1)
+	{
+		TrackLazyStreamingLookup(*lazyStore, *result);
+		return result;
+	}
+
+	if (lazyStore->deferred.load(std::memory_order_relaxed) == 0)
+	{
+		return result;
+	}
+
+	if (GetCurrentThreadId() != g_mainThreadId)
+	{
+		std::shared_lock lock(g_lazyStreamingMutex);
+
+		if (lazyStore->files.find(*hash) != lazyStore->files.end())
+		{
+			lazyStore->offThreadMisses++;
+		}
+
+		return result;
+	}
+
+	if (g_registeringLazyStreamingFile)
+	{
+		return result;
+	}
+
+	*outIndex = RegisterLazyStreamingFile(*lazyStore, *hash);
+	return outIndex;
+}
+
+static bool g_lazyArchetypeHooked;
+static bool (*g_origSetDrawableOrFragmentFile)(void* archetype, const uint32_t* hash, int32_t txdIndex, bool fragment);
+
+static bool SetDrawableOrFragmentFile(void* archetype, const uint32_t* hash, int32_t txdIndex, bool fragment)
+{
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		auto store = lazyStore.module.load(std::memory_order_acquire);
+
+		if (store && !lazyStore.folderOnly && lazyStore.deferred.load(std::memory_order_relaxed) != 0)
+		{
+			uint32_t index = -1;
+			AssetStoreFindSlotFromHashKey(store, &index, hash);
+		}
+	}
+
+	return g_origSetDrawableOrFragmentFile(archetype, hash, txdIndex, fragment);
+}
+
+static void (*g_origAddHdAssetMapping)(int32_t storeType, uint32_t index, uint32_t hdIndex);
+
+static void AddHdAssetMapping(int32_t storeType, uint32_t index, uint32_t hdIndex)
+{
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		for (uint32_t slot : { index, hdIndex })
+		{
+			if (slot < lazyStore.size && lazyStore.lastUse[slot].load(std::memory_order_relaxed) != 0)
+			{
+				lazyStore.pinned[slot].store(true, std::memory_order_relaxed);
+			}
+		}
+	}
+
+	g_origAddHdAssetMapping(storeType, index, hdIndex);
+}
+
+static bool DeferStreamingFile(streaming::strStreamingModule* strModule, const std::string& file, const std::string& tag, const std::string& baseName, const std::string& nameWithoutExt)
+{
+	if (GetCurrentThreadId() != g_mainThreadId || baseName.find(':') != std::string::npos)
+	{
+		return false;
+	}
+
+	if (std::none_of(std::begin(g_lazyStreamingStores), std::end(g_lazyStreamingStores), [](const LazyStreamingStore& lazyStore)
+	{
+		return lazyStore.enabled && lazyStore.enabled->GetValue();
+	}))
+	{
+		return false;
+	}
+
+	InitLazyStreamingStores();
+
+	auto lazyStore = GetLazyStreamingStore(strModule);
+
+	if (!lazyStore || !lazyStore->enabled->GetValue() || (lazyStore->folderOnly ? baseName.find('/') == std::string::npos : !g_lazyArchetypeHooked))
+	{
+		return false;
+	}
+
+	uint32_t strId = -1;
+	strModule->FindSlot(&strId, nameWithoutExt.c_str());
+
+	if (strId != -1)
+	{
+		return false;
+	}
+
+	std::unique_lock lock(g_lazyStreamingMutex);
+
+	auto [tagIt, newTag] = g_lazyStreamingTagIndices.try_emplace(tag, uint32_t(g_lazyStreamingTags.size()));
+
+	if (newTag)
+	{
+		g_lazyStreamingTags.push_back(tag);
+	}
+
+	lazyStore->files[HashString(nameWithoutExt.c_str())] = { file, tagIt->second };
+	lazyStore->deferred = lazyStore->files.size();
+
+	return true;
+}
+
+static void ForgetLazyStreamingFiles(const std::string& tag)
+{
+	std::unique_lock lock(g_lazyStreamingMutex);
+
+	auto tagIt = g_lazyStreamingTagIndices.find(tag);
+
+	if (tagIt == g_lazyStreamingTagIndices.end())
+	{
+		return;
+	}
+
+	const uint32_t tagIndex = tagIt->second;
+
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		for (auto it = lazyStore.files.begin(); it != lazyStore.files.end();)
+		{
+			it = it->second.tag == tagIndex ? lazyStore.files.erase(it) : std::next(it);
+		}
+
+		for (auto it = lazyStore.slots.begin(); it != lazyStore.slots.end();)
+		{
+			if (it->second.file.tag != tagIndex)
+			{
+				++it;
+				continue;
+			}
+
+			lazyStore.lastUse[it->first].store(0, std::memory_order_relaxed);
+			lazyStore.pinned[it->first].store(false, std::memory_order_relaxed);
+			lazyStore.used[it->first].store(false, std::memory_order_relaxed);
+			it = lazyStore.slots.erase(it);
+		}
+
+		lazyStore.deferred = lazyStore.files.size();
+	}
+}
+
+static const std::pair<const char*, ptrdiff_t> g_lazyTransientSites[] = {
+	{ "89 44 24 44 89 85 88 02 00 00 E8", 10 },
+	{ "E8 ? ? ? ? 4C 8D 45 50 48 8D 54 24 40 48 8D 0D ? ? ? ? E8", 21 },
+	{ "74 2D 4C 8D 45 50 48 8D 54 24 40 48 8D 0D ? ? ? ? E8", 18 },
+	{ "48 8D 55 10 48 8D 0D ? ? ? ? 89 45 04 E8", 14 },
+	{ "8B 47 E8 48 8D 0D ? ? ? ? 89 45 04 E8", 13 },
+	{ "89 44 24 40 89 7C 24 44 E8", 8 },
+	{ "48 8D 54 24 48 48 8D 0D ? ? ? ? 44 89 64 24 40 E8", 17 },
+	{ "8B 43 10 48 8D 0D ? ? ? ? 89 45 E8 E8", 13 },
+	{ "48 8D 0D ? ? ? ? 44 89 75 F0 E8", 11 },
+	{ "48 8D 54 24 40 48 8D 0D ? ? ? ? 4C 8D 44 24 30 89 44 24 30 E8", 21 },
+	{ "42 89 84 91 30 03 00 00 80 79 08 00 0F 85 ? ? ? ? 41 8B 00 49 8D 53 18 48 8D 0D ? ? ? ? 4D 8D 43 08 89 44 24 30 E8", 40 },
+	{ "40 8A F2 48 8B E9 4D 8D 43 18 49 8D 53 E8 48 8D 0D ? ? ? ? 89 44 24 50 41 8B F9 E8", 28 },
+	{ "49 8B CC 89 45 5F E8", 6 },
+	{ "48 8D 55 13 8D 0C C0 8B C1 C1 E8 0B 33 C8 69 C9 01 80 00 00 89 4D 5F 49 8B CC E8", 26 },
+	{ "48 8D 0D ? ? ? ? 89 5D 5F E8", 10 },
+	{ "48 8D 55 0F 8D 0C C0 8B C1 C1 E8 0B 33 C8 69 C9 01 80 00 00 89 4D 5F 49 8B CC E8", 26 },
+};
+
+static void FindLazyTransientCallers(void* findSlotFromHashKey)
+{
+	auto callsFindSlot = [findSlotFromHashKey](uint8_t* function)
+	{
+		if (function == findSlotFromHashKey)
+		{
+			return true;
+		}
+
+		for (int i = 0; i < 0x40; i++)
+		{
+			if (function[i] == 0xE8 && function + i + 5 + *(int32_t*)(function + i + 1) == findSlotFromHashKey)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	};
+
+	for (const auto& [pattern, offset] : g_lazyTransientSites)
+	{
+		auto matches = hook::pattern(pattern);
+
+		if (matches.size() != 1)
+		{
+			continue;
+		}
+
+		auto call = matches.get_first<uint8_t>(offset);
+
+		if (*call == 0xE8 && callsFindSlot(hook::get_call(call)))
+		{
+			g_lazyTransientCallers.push_back(uintptr_t(call + 5));
+		}
+	}
+
+	std::sort(g_lazyTransientCallers.begin(), g_lazyTransientCallers.end());
+}
+
+static ConsoleCommand lazySlotsStatsCmd("str_lazySlotsStats", []()
+{
+	std::shared_lock lock(g_lazyStreamingMutex);
+
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		auto pool = GetAssetStorePool(streaming::Manager::GetInstance()->moduleMgr.GetStreamingModule(lazyStore.extension));
+
+		size_t mismatches = 0;
+		size_t pinned = 0;
+
+		for (const auto& [index, slot] : lazyStore.slots)
+		{
+			auto def = pool->GetAt<char>(index);
+
+			if (!def || *(uint32_t*)(def + 12) != slot.hash)
+			{
+				mismatches++;
+			}
+
+			if (lazyStore.pinned[index].load(std::memory_order_relaxed))
+			{
+				pinned++;
+			}
+		}
+
+		trace("str_lazySlots %s: %d deferred, %d registered on demand (%d pinned), %d registrations, %d releases, %d off-thread hits, %d off-thread misses, %d pool-full misses, %d slot mismatches, pool %d/%d\n",
+			lazyStore.extension, lazyStore.files.size(), lazyStore.slots.size(), pinned, lazyStore.registrations, lazyStore.releases,
+			lazyStore.offThreadHits.load(), lazyStore.offThreadMisses.load(), lazyStore.fullMisses, mismatches, pool->GetCount(), pool->GetSize());
+	}
+
+	trace("str_lazySlots: %d of %d transient lookup sites found, archetype lookup %s, HD mapping %s\n", g_lazyTransientCallers.size(), std::size(g_lazyTransientSites), g_lazyArchetypeHooked ? "hooked" : "not found", g_lazyHdMapHooked ? "hooked" : "not found (releases disabled)");
+});
+#endif
+
 static void LoadStreamingFiles(LoadType loadType)
 {
 	auto cstreaming = streaming::Manager::GetInstance();
@@ -2150,7 +2854,13 @@ static void LoadStreamingFiles(LoadType loadType)
 
 		auto strModule = cstreaming->moduleMgr.GetStreamingModule(ext.c_str());
 
-		if (strModule)
+#ifdef GTA_FIVE
+		const bool deferred = strModule && DeferStreamingFile(strModule, file, tag, baseName, nameWithoutExt);
+#else
+		const bool deferred = false;
+#endif
+
+		if (strModule && !deferred)
 		{
 			// try to create/get an asset in the streaming module
 			// RegisterStreamingFile will still work if one exists as long as the handle remains 0
@@ -2240,71 +2950,14 @@ static void LoadStreamingFiles(LoadType loadType)
 			}
 			else
 			{
-				fileId = -1;
-				streaming::RegisterRawStreamingFile(&fileId, file.c_str(), true, baseName.c_str(), false);
-
-				if (fileId != -1)
-				{
-					auto& entry = cstreaming->Entries[fileId];
-					g_handleStack[fileId].push_front(entry.handle);
-
-					// only for 'real' rawStreamer (mod variant likely won't reregister)
-					if (streaming::IsRawHandle(entry.handle))
-					{
-#ifdef GTA_FIVE
-						if (auto rawEntry = rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle)))
-						{
-							// if timestamp is 0 then GetEntry triggers the invalidation as well
-							rawEntry->timestamp = 0;
-							rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle));
-						}
-#else
-						rage::pgRawStreamerInvalidateEntry(streaming::GetEntryIndex(entry.handle));
-#endif
-					}
-
-					g_handlesToTag[entry.handle] = tag;
-				}
-				else
-				{
-					trace("failed to reg %s? %d\n", baseName, fileId);
-				}
+				fileId = RegisterNewStreamingFile(file, baseName, tag, rawStreamer);
 			}
 
-			
-			// verify whether the file is a zlib'd file from a real backing RPF7
-			// (length and resource value mismatching)
 #ifdef GTA_FIVE
-			auto device = rage::fiDevice::GetDevice(file.c_str(), true);
-
-			if (device && fileId != -1)
-			{
-				rage::ResourceFlags resFlags;
-
-				if (device->GetResourceVersion(file.c_str(), &resFlags) == 0)
-				{
-					// we have to check using findData, as this currently uses the compressed size in vfs-core
-					rage::fiFindData fd;
-					auto findHandle = device->FindFirst(file.c_str(), &fd);
-
-					if (findHandle != -1)
-					{
-						device->FindClose(findHandle);
-
-						if (resFlags.flag1 != fd.fileSize)
-						{
-							auto& entry = cstreaming->Entries[fileId];
-
-							// incorrect: fix it in the raw streamer
-							auto strEntry = rawStreamer->GetEntry(streaming::GetEntryIndex(entry.handle));
-							strEntry->fe.size = fd.fileSize;
-						}
-					}
-				}
-			}
+			FixCompressedStreamingFileSize(file, fileId, rawStreamer);
 #endif
 		}
-		else if (ext != "ymf")
+		else if (!deferred && ext != "ymf")
 		{
 			trace("can't register %s: no streaming module (does this file even belong in stream?)\n", file);
 		}
@@ -2842,6 +3495,10 @@ void DLL_EXPORT CfxCollection_AddStreamingFileByTag(const std::string& tag, cons
 
 void DLL_EXPORT CfxCollection_BackoutStreamingTag(const std::string& tag)
 {
+#ifdef GTA_FIVE
+	ForgetLazyStreamingFiles(tag);
+#endif
+
 	// undo whatever AddStreamingFileByTag did
 	for (auto& name : g_customStreamingFilesByTag[tag])
 	{
@@ -2862,6 +3519,10 @@ void DLL_EXPORT CfxCollection_RemoveStreamingTag(const std::string& tag)
 	// ensure that we can call into game code here
 	// #FIXME: should we not always be on the main thread?!
 	rage::sysMemAllocator::UpdateAllocatorValue();
+
+#ifdef GTA_FIVE
+	ForgetLazyStreamingFiles(tag);
+#endif
 
 	for (const auto& file : g_customStreamingFilesByTag[tag])
 	{
@@ -3808,6 +4469,53 @@ static HookFunction hookFunction([]()
 #ifdef GTA_FIVE
 
 	loadChangeSet = hook::get_pattern<char>("48 81 EC 50 03 00 00 49 8B F0 4C", -0x18);
+
+	for (auto& lazyStore : g_lazyStreamingStores)
+	{
+		lazyStore.enabled = new ConVar<bool>(lazyStore.convarName, ConVar_Replicated, false);
+	}
+
+	g_lazySlotsReleaseAt = new ConVar<int>("str_lazySlotsReleaseAt", ConVar_Replicated, 80);
+	g_lazySlotsIdleTime = new ConVar<int>("str_lazySlotsIdleTime", ConVar_Replicated, 60);
+
+	{
+		auto findSlotFromHashKey = hook::get_pattern("4C 8B D1 F7 B1 80 00 00 00 48 8B 41 78", -0x13);
+
+		FindLazyTransientCallers(findSlotFromHashKey);
+		g_origAssetStoreFindSlotFromHashKey = hook::trampoline(findSlotFromHashKey, &AssetStoreFindSlotFromHashKey);
+
+		auto setDrawableOrFragmentFile = hook::pattern("C6 41 60 00 41 8B D8 89 71 64 44 8B 1A 4C 8B D1 41 81 FB 57 33 DB 3A");
+
+		if (setDrawableOrFragmentFile.size() == 1)
+		{
+			g_origSetDrawableOrFragmentFile = hook::trampoline(setDrawableOrFragmentFile.get_first(-0x13), &SetDrawableOrFragmentFile);
+			g_lazyArchetypeHooked = true;
+		}
+
+		auto addHdAssetMapping = hook::pattern("48 8B C4 48 89 58 08 48 89 70 10 44 89 40 18 57 48 83 EC 20 41 8B F8 44 8B C2 8B D1 48 8D 48 20 E8");
+
+		if (addHdAssetMapping.size() == 1)
+		{
+			g_origAddHdAssetMapping = hook::trampoline(addHdAssetMapping.get_first(), &AddHdAssetMapping);
+			g_lazyHdMapHooked = true;
+		}
+	}
+
+	OnMainGameFrame.Connect([]()
+	{
+		static uint32_t lastRelease;
+		const uint32_t now = UpdateLazyStreamingClock();
+
+		if (now != lastRelease)
+		{
+			lastRelease = now;
+
+			for (auto& lazyStore : g_lazyStreamingStores)
+			{
+				ReleaseIdleLazyStreamingSlots(lazyStore, false);
+			}
+		}
+	});
 
 	PreSetupLoadingScreens.Connect([]()
 	{
