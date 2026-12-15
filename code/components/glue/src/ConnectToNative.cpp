@@ -23,6 +23,7 @@
 #include <ResourceEventComponent.h>
 //New libs needed for saveSettings
 #include <algorithm>
+#include <chrono>
 #include <fstream>
 #include <mutex>
 #include <optional>
@@ -311,6 +312,18 @@ static void ConnectTo(const std::string& hostnameStr, bool fromUI = false, const
 static std::mutex g_transferMutex;
 static std::optional<std::pair<std::string, bool>> g_transferDecision;
 
+struct PendingTransfer
+{
+	std::string target;
+	std::chrono::steady_clock::time_point disconnectAt;
+	std::chrono::steady_clock::time_point deadline;
+	bool disconnected = false;
+};
+
+static constexpr auto kTransferDisconnectDelay = std::chrono::milliseconds{ 500 };
+static constexpr auto kTransferMenuTimeout = std::chrono::seconds{ 60 };
+static std::optional<PendingTransfer> g_pendingTransfer;
+
 static bool IsValidTransferTarget(const std::string& target)
 {
 	if (target.empty() || target.size() > 255)
@@ -407,8 +420,56 @@ static void ProcessTransferDecision()
 
 	if (accepted)
 	{
-		ConnectTo(target);
+		auto now = std::chrono::steady_clock::now();
+		g_pendingTransfer = PendingTransfer{ target, now + kTransferDisconnectDelay, now + kTransferMenuTimeout };
 	}
+}
+
+static void ProcessPendingTransfer()
+{
+	if (!g_pendingTransfer)
+	{
+		return;
+	}
+
+	auto now = std::chrono::steady_clock::now();
+	auto& transfer = *g_pendingTransfer;
+
+	if (!transfer.disconnected)
+	{
+		if (now < transfer.disconnectAt)
+		{
+			return;
+		}
+
+		transfer.disconnected = true;
+
+		if (netLibrary->GetConnectionState() != NetLibrary::CS_IDLE)
+		{
+			OnKillNetwork("Transferring to another server.");
+			OnMsgConfirm();
+		}
+
+		return;
+	}
+
+	if (now > transfer.deadline)
+	{
+		trace("Server transfer to %s stopped: the main menu did not come back in time.\n", transfer.target);
+		g_pendingTransfer.reset();
+		return;
+	}
+
+	if (g_connected || netLibrary->GetConnectionState() != NetLibrary::CS_IDLE || !nui::HasMainUI())
+	{
+		return;
+	}
+
+	auto target = std::move(transfer.target);
+	g_pendingTransfer.reset();
+
+	trace("Connecting to %s for the server transfer.\n", target);
+	ConnectTo(target);
 }
 
 static void HandleTransferRequestEvent(const std::string& eventPayload)
@@ -676,6 +737,7 @@ static InitFunction initFunction([] ()
 		}
 
 		ProcessTransferDecision();
+		ProcessPendingTransfer();
 
 		ep.RunFrame();
 	});
