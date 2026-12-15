@@ -22,7 +22,10 @@
 #include <ResourceManager.h>
 #include <ResourceEventComponent.h>
 //New libs needed for saveSettings
+#include <algorithm>
 #include <fstream>
+#include <mutex>
+#include <optional>
 #include <sstream>
 #include "KnownFolders.h"
 #include <ShlObj.h>
@@ -305,6 +308,137 @@ static void ConnectTo(const std::string& hostnameStr, bool fromUI = false, const
 	}
 }
 
+static std::mutex g_transferMutex;
+static std::optional<std::pair<std::string, bool>> g_transferDecision;
+
+static bool IsValidTransferTarget(const std::string& target)
+{
+	if (target.empty() || target.size() > 255)
+	{
+		return false;
+	}
+
+	return std::all_of(target.begin(), target.end(), [](char c)
+	{
+		return c != '\0' && (isalnum(static_cast<unsigned char>(c)) || strchr(".:/-_[]", c) != nullptr);
+	});
+}
+
+static std::string ToTransferDisplayText(const std::string& text, size_t maxLength)
+{
+	std::string result;
+	result.reserve(text.size());
+
+	for (size_t i = 0; i < text.size(); i++)
+	{
+		if (text[i] == '^' && i + 1 < text.size() && isdigit(static_cast<unsigned char>(text[i + 1])))
+		{
+			i++;
+			continue;
+		}
+
+		if (static_cast<unsigned char>(text[i]) < 0x20 && text[i] != '\n')
+		{
+			continue;
+		}
+
+		result += text[i];
+	}
+
+	if (result.size() > maxLength)
+	{
+		result = result.substr(0, maxLength) + "...";
+	}
+
+	return result;
+}
+
+static void ShowTransferRequest(const std::string& target, const std::string& message, const std::string& hostname)
+{
+	auto serverName = ToTransferDisplayText(hostname, 100);
+
+	if (serverName.empty())
+	{
+		serverName = "This server";
+	}
+
+	auto description = fmt::sprintf("%s wants to send you to another server:\n\n%s\n\n", serverName, target);
+
+	if (auto displayMessage = ToTransferDisplayText(message, 300); !displayMessage.empty())
+	{
+		description += fmt::sprintf("\"%s\"\n\n", displayMessage);
+	}
+
+	description += "Accept to leave this server and connect there, or cancel to stay.";
+
+	trace("Server transfer to %s requested by the server.\n", target);
+
+	ConHost::SetInGameConfirmationModal("Server transfer", description, [target](bool accepted)
+	{
+		std::lock_guard _(g_transferMutex);
+		g_transferDecision = { target, accepted };
+	});
+}
+
+static void ProcessTransferDecision()
+{
+	std::optional<std::pair<std::string, bool>> decision;
+
+	{
+		std::lock_guard _(g_transferMutex);
+		decision.swap(g_transferDecision);
+	}
+
+	if (!decision)
+	{
+		return;
+	}
+
+	const auto& [target, accepted] = *decision;
+
+	msgpack::sbuffer buffer;
+	msgpack::packer<msgpack::sbuffer> packer(buffer);
+	packer.pack_array(1);
+	packer.pack(accepted);
+
+	netLibrary->SendNetEvent("__cfx_internal:transferResponse", std::string(buffer.data(), buffer.size()));
+
+	trace("Server transfer to %s %s.\n", target, accepted ? "accepted" : "declined");
+
+	if (accepted)
+	{
+		ConnectTo(target);
+	}
+}
+
+static void HandleTransferRequestEvent(const std::string& eventPayload)
+{
+	try
+	{
+		msgpack::unpacked unpacked = msgpack::unpack(eventPayload.data(), eventPayload.size());
+		auto arguments = unpacked.get().as<std::vector<msgpack::object>>();
+
+		if (arguments.size() < 3)
+		{
+			return;
+		}
+
+		auto target = arguments[0].as<std::string>();
+
+		if (!IsValidTransferTarget(target))
+		{
+			trace("Ignoring a server transfer request with an invalid target.\n");
+			return;
+		}
+
+		ShowTransferRequest(target, arguments[1].as<std::string>(), arguments[2].as<std::string>());
+	}
+	catch (std::exception& e)
+	{
+		trace("Failed to read a server transfer request: %s\n", e.what());
+	}
+}
+
 static std::string g_pendingAuthPayload;
 
 static void HandleAuthPayload(const std::string& payloadStr)
@@ -541,7 +675,27 @@ static InitFunction initFunction([] ()
 			disconnect = false;
 		}
 
+		ProcessTransferDecision();
+
 		ep.RunFrame();
+	});
+
+	fx::ResourceManager::OnInitializeInstance.Connect([](fx::ResourceManager* manager)
+	{
+		auto eventComponent = manager->GetComponent<fx::ResourceEventManagerComponent>();
+
+		if (!eventComponent.GetRef())
+		{
+			return;
+		}
+
+		eventComponent->OnTriggerEvent.Connect([](const std::string& eventName, const std::string& eventPayload, const std::string& eventSource, bool* eventCanceled)
+		{
+			if (eventName == "__cfx_internal:transferRequest" && eventSource.rfind("net:", 0) == 0)
+			{
+				HandleTransferRequestEvent(eventPayload);
+			}
+		});
 	});
 
 	Instance<ICoreGameInit>::Get()->OnGameRequestLoad.Connect([]()

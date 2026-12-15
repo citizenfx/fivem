@@ -256,6 +256,11 @@ void ConHost::SetConfirmationModal(const std::string& name, const std::string& d
 	g_confirmationModal.Set(name, description, std::move(callback));
 }
 
+void ConHost::SetInGameConfirmationModal(const std::string& name, const std::string& description, std::function<void(bool)> callback)
+{
+	g_confirmationModal.Set(name, description, std::move(callback), true);
+}
+
 void ConHost::ClearConfirmationModal()
 {
 	g_confirmationModal.Clear();

@@ -21,6 +21,7 @@
 #include "fxScripting.h"
 
 static void CreatePlayerCommands();
+static void HandlePlayerTransferResponses(fx::ServerInstanceBase* instance);
 
 static InitFunction initFunction([]()
 {
@@ -28,7 +29,67 @@ static InitFunction initFunction([]()
 	{
 		CreatePlayerCommands();
 	});
+
+	fx::ServerInstanceBase::OnServerCreate.Connect([](fx::ServerInstanceBase* instance)
+	{
+		HandlePlayerTransferResponses(instance);
+	}, 100);
 });
+
+static constexpr const char* kPendingTransferKey = "pendingTransfer";
+
+static void HandlePlayerTransferResponses(fx::ServerInstanceBase* instance)
+{
+	auto resourceManager = instance->GetComponent<fx::ResourceManager>();
+	auto eventManager = resourceManager->GetComponent<fx::ResourceEventManagerComponent>();
+	auto clientRegistry = instance->GetComponent<fx::ClientRegistry>();
+
+	eventManager->OnTriggerEvent.Connect([eventManager, clientRegistry](const std::string& eventName, const std::string& eventPayload, const std::string& eventSource, bool* eventCanceled)
+	{
+		if (eventName != "__cfx_internal:transferResponse" || eventSource.rfind("net:", 0) != 0)
+		{
+			return;
+		}
+
+		auto client = clientRegistry->GetClientByNetID(strtoul(eventSource.c_str() + 4, nullptr, 10));
+
+		if (!client)
+		{
+			return;
+		}
+
+		std::string target;
+
+		try
+		{
+			target = fx::AnyCast<std::string>(client->GetData(kPendingTransferKey));
+		}
+		catch (std::bad_any_cast&)
+		{
+			return;
+		}
+
+		client->SetData(kPendingTransferKey, nullptr);
+
+		bool accepted = false;
+
+		try
+		{
+			msgpack::unpacked unpacked = msgpack::unpack(eventPayload.data(), eventPayload.size());
+			auto arguments = unpacked.get().as<std::vector<msgpack::object>>();
+
+			if (!arguments.empty() && arguments[0].type == msgpack::type::BOOLEAN)
+			{
+				accepted = arguments[0].as<bool>();
+			}
+		}
+		catch (std::exception&)
+		{
+		}
+
+		eventManager->QueueEvent2("playerTransferResponse", { fmt::sprintf("internal-net:%d", client->GetNetId()) }, accepted, target);
+	});
+}
 
 static void CreatePlayerCommands()
 {
@@ -235,6 +296,33 @@ static void CreatePlayerCommands()
 		}
 
 		server->DropClientWithReason(client, resourceName, fx::ClientDropReason::RESOURCE, context.CheckArgument<const char*>(1));
+
+		return true;
+	}));
+
+	fx::ScriptEngine::RegisterNativeHandler("REQUEST_PLAYER_TRANSFER", MakeClientFunction([](fx::ScriptContext& context, const fx::ClientSharedPtr& client)
+	{
+		if (!client->HasConnected())
+		{
+			return false;
+		}
+
+		std::string target = context.CheckArgument<const char*>(1);
+		const char* messageArgument = context.GetArgument<const char*>(2);
+		std::string message = messageArgument ? messageArgument : "";
+
+		if (target.empty() || target.size() > 255 || message.size() > 512)
+		{
+			return false;
+		}
+
+		auto resourceManager = fx::ResourceManager::GetCurrent();
+		auto instance = resourceManager->GetComponent<fx::ServerInstanceBaseRef>()->Get();
+		auto hostname = instance->GetComponent<fx::GameServer>()->GetVariable("sv_hostname");
+
+		client->SetData(kPendingTransferKey, target);
+
+		instance->GetComponent<fx::ServerEventComponent>()->TriggerClientEvent("__cfx_internal:transferRequest", fmt::sprintf("%d", client->GetNetId()), target, message, hostname);
 
 		return true;
 	}));
