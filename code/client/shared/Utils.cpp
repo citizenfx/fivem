@@ -255,7 +255,8 @@ std::wstring ToWide(std::string_view narrow)
 
 	try
 	{
-		utf8::replace_invalid(narrow.begin(), narrow.end(), std::back_inserter(cleanVec));
+		constexpr utf8::utfchar32_t kReplacementChar = 0xFFFD;
+		utf8::replace_invalid(narrow.begin(), narrow.end(), std::back_inserter(cleanVec), kReplacementChar);
 
 #ifdef _WIN32
 		utf8::utf8to16(cleanVec.begin(), cleanVec.end(), std::back_inserter(outVec));
