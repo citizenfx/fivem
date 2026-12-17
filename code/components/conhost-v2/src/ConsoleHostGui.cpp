@@ -33,6 +33,9 @@
 
 bool IsNonProduction();
 
+extern bool g_consoleFlag;
+extern bool g_cursorFlag;
+
 DLL_EXPORT console::Context* g_customConsoleContext;
 
 console::Context* GetConsoleContext()
@@ -313,6 +316,7 @@ struct CfxBigConsole : FiveMConsoleBase
 	int HistoryPos;    // -1: new line, 0..History.Size-1 browsing history.
 	ImVector<const char*> Commands;
 	ImVec2 PreviousWindowSize;
+	bool WasCursorOnly = false;
 
 	char FilterBuf[128];
 	std::vector<int> filteredIndices;
@@ -556,9 +560,22 @@ struct CfxBigConsole : FiveMConsoleBase
 
 			ImGui::TableNextColumn();
 
-			if (ImGui::IsWindowAppearing() || !ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow) ||
+			// in cursor-only mode (ENTER_CURSOR_MODE) the keyboard belongs to the game, so the always-visible
+			// windowed console must not grab focus on its own; clicking into the input still works
+			const bool cursorOnly = g_cursorFlag && !g_consoleFlag;
+
+			// it usually still has the focus from before cursor mode was entered, so give that up once
+			if (cursorOnly && !WasCursorOnly)
+			{
+				ImGui::SetWindowFocus(nullptr);
+			}
+
+			WasCursorOnly = cursorOnly;
+
+			if (!cursorOnly &&
+				(ImGui::IsWindowAppearing() || !ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow) ||
 				(ImGui::IsWindowFocused() && !ImGui::IsAnyItemActive() && !ImGui::IsMouseClicked(0)) ||
-				ImGui::IsKeyPressed(ImGuiKey_Tab))
+				ImGui::IsKeyPressed(ImGuiKey_Tab)))
 			{
 				ImGui::SetKeyboardFocusHere(-1);
 			}
