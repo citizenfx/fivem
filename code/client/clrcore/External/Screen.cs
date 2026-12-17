@@ -4,12 +4,14 @@ using API = CitizenFX.FiveM.Native.Natives;
 using PointF = CitizenFX.Core.Vector2;
 using Size = CitizenFX.Core.Size2;
 using String = CitizenFX.Core.CString;
+using TaskString = CitizenFX.Core.Coroutine<string>;
 
 namespace CitizenFX.FiveM.GUI
 #else
 using CitizenFX.Core.Native;
 using System;
 using System.Drawing;
+using TaskString = System.Threading.Tasks.Task<string>;
 
 namespace CitizenFX.Core.UI
 #endif
@@ -179,6 +181,13 @@ namespace CitizenFX.Core.UI
 		DontTazemeBro,
 	}
 
+	public enum ScreenshotFormat
+	{
+		WebP,
+		Jpeg,
+		Png,
+	}
+
 	public sealed class Notification
 	{
 		#region Fields
@@ -329,6 +338,32 @@ namespace CitizenFX.Core.UI
 			}
 
 			return new PointF(pointX * (scaleWidth ? ScaledWidth : Width), pointY * Height);
+		}
+
+		/// <summary>
+		/// Takes a screenshot of the game
+		/// </summary>
+		/// <param name="format">The image format of the screenshot.</param>
+		/// <param name="quality">The quality from 20 to 100, ignored for <see cref="ScreenshotFormat.Png"/>.</param>
+		/// <param name="includeHud">if set to <c>true</c> the HUD is part of the screenshot.</param>
+		/// <returns>The base64-encoded image, If the screenshot couldn't be taken <see cref="string.Empty"/> is returned</returns>
+		public static async TaskString TakeScreenshot(ScreenshotFormat format = ScreenshotFormat.WebP, int quality = 80, bool includeHud = false)
+		{
+			int handle = includeHud
+				? API.TakeScreenshotHudAsync((int)format, quality)
+				: API.TakeScreenshotAsync((int)format, quality);
+
+			if (handle == -1)
+			{
+				return string.Empty;
+			}
+
+			while (!API.IsScreenshotReady(handle))
+			{
+				await BaseScript.Delay(0);
+			}
+
+			return API.GetScreenshotEncoded(handle);
 		}
 
 		public static class LoadingPrompt
