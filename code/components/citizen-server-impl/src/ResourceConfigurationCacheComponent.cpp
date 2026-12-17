@@ -5,7 +5,10 @@
 #include <shared_mutex>
 
 #include <ResourceFilesComponent.h>
+#include <ResourceMetaDataComponent.h>
 #include <ResourceStreamComponent.h>
+
+#include <algorithm>
 
 namespace fx
 {
@@ -90,7 +93,44 @@ void ResourceConfigurationCacheComponent::GetConfiguration(rapidjson::Value& val
 		m_configuration.AddMember("fileServer", rapidjson::Value{ fileServer.value().data(), static_cast<rapidjson::SizeType>(fileServer.value().size()), m_configuration.GetAllocator() }, m_configuration.GetAllocator());
 	}
 
+	if (IsDeferredDownloadAllowed())
+	{
+		m_configuration.AddMember("deferred", true, m_configuration.GetAllocator());
+	}
+
 	value.CopyFrom(m_configuration, allocator);
+}
+
+bool ResourceConfigurationCacheComponent::IsDeferredDownloadAllowed()
+{
+	auto metaData = m_resource->GetComponent<ResourceMetaDataComponent>();
+	auto entries = metaData->GetEntries("deferred_download");
+
+	if (entries.begin() == entries.end())
+	{
+		return false;
+	}
+
+	auto value = entries.begin()->second;
+	std::transform(value.begin(), value.end(), value.begin(), ::tolower);
+
+	if (value != "yes" && value != "true" && value != "1")
+	{
+		return false;
+	}
+
+	for (const char* blockingKey : { "loadscreen", "this_is_a_map", "data_file" })
+	{
+		auto blocking = metaData->GetEntries(blockingKey);
+
+		if (blocking.begin() != blocking.end())
+		{
+			trace("Resource %s asks for deferred_download but has a %s entry, so clients will download it before joining.\n", m_resource->GetName(), blockingKey);
+			return false;
+		}
+	}
+
+	return true;
 }
 
 void ResourceConfigurationCacheComponent::AttachToObject(Resource* object)
