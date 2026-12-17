@@ -1492,9 +1492,12 @@ result_t LuaScriptRuntime::LoadFileInternal(OMPtr<fxIStream> stream, char* scrip
 	}
 
 	std::vector<char> fileData(length);
-	if (FX_FAILED(hr = stream->Read(&fileData[0], length, nullptr)))
+	if (length > 0)
 	{
-		return hr;
+		if (FX_FAILED(hr = stream->Read(&fileData[0], length, nullptr)))
+		{
+			return hr;
+		}
 	}
 
 	std::string_view fn = scriptFile;
