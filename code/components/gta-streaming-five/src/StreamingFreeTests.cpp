@@ -21,7 +21,12 @@
 #include <CL2LaunchMode.h>
 
 #ifdef GTA_FIVE
+#include <algorithm>
+#include <sstream>
+
 #include <atPool.h>
+#include <Pool.h>
+#include <nutsnbolts.h>
 #include "XBRVirtual.h"
 
 struct ResBmInfoInt
@@ -377,6 +382,107 @@ static HookFunction hookFunction([] ()
 	});
 
 #if GTA_FIVE
+	static ConVar<bool> poolPressureFlush("str_poolPressureFlush", ConVar_Replicated, false);
+	static ConVar<int> poolPressureThreshold("str_poolPressureThreshold", ConVar_Replicated, 90);
+	static ConVar<int> poolPressureCooldown("str_poolPressureCooldown", ConVar_Replicated, 15);
+	static ConVar<std::string> poolPressurePools("str_poolPressurePools", ConVar_Replicated, "Building,Dummy Object,Object,fragInstGta,phInstGta,MapDataLoadedNode");
+
+	OnMainGameFrame.Connect([]()
+	{
+		struct PoolSnapshot
+		{
+			std::string name;
+			atPoolBase* pool;
+			size_t count;
+		};
+
+		static uint64_t nextCheck = 0;
+		static uint64_t lastFlush = 0;
+		static std::vector<PoolSnapshot> flushSnapshot;
+		static std::unordered_set<std::string> reportedUnknownPools;
+
+		if (!poolPressureFlush.GetValue() || !g_strStreamingInterface || !*g_strStreamingInterface)
+		{
+			flushSnapshot.clear();
+			return;
+		}
+
+		const uint64_t now = GetTickCount64();
+
+		if (now < nextCheck)
+		{
+			return;
+		}
+
+		nextCheck = now + 1000;
+
+		for (const auto& entry : flushSnapshot)
+		{
+			if (rage::GetPoolBase(entry.name.c_str()) == entry.pool)
+			{
+				trace("Pool %s after streaming flush: %d -> %d of %d\n", entry.name, entry.count, entry.pool->GetCount(), entry.pool->GetSize());
+			}
+		}
+
+		flushSnapshot.clear();
+
+		if (now < lastFlush + uint64_t(std::max(poolPressureCooldown.GetValue(), 1)) * 1000)
+		{
+			return;
+		}
+
+		const size_t threshold = std::clamp(poolPressureThreshold.GetValue(), 1, 100);
+
+		std::vector<PoolSnapshot> monitored;
+		std::istringstream poolNames(poolPressurePools.GetValue());
+		std::string poolName;
+
+		while (std::getline(poolNames, poolName, ','))
+		{
+			poolName.erase(0, poolName.find_first_not_of(' '));
+			poolName.erase(poolName.find_last_not_of(' ') + 1);
+
+			if (poolName.empty())
+			{
+				continue;
+			}
+
+			auto pool = rage::GetPoolBase(poolName.c_str());
+
+			if (!pool)
+			{
+				if (reportedUnknownPools.insert(poolName).second)
+				{
+					trace("str_poolPressurePools: pool %s is not tracked and will be ignored\n", poolName);
+				}
+
+				continue;
+			}
+
+			if (pool->GetSize() > 0)
+			{
+				monitored.push_back({ poolName, pool, pool->GetCount() });
+			}
+		}
+
+		auto pressured = std::find_if(monitored.begin(), monitored.end(), [threshold](const PoolSnapshot& entry)
+		{
+			return entry.count * 100 >= entry.pool->GetSize() * threshold;
+		});
+
+		if (pressured == monitored.end())
+		{
+			return;
+		}
+
+		trace("Pool %s at %d/%d (threshold %d%%), requesting streaming flush\n", pressured->name, pressured->count, pressured->pool->GetSize(), threshold);
+
+		(*g_strStreamingInterface)->RequestFlush();
+
+		lastFlush = now;
+		flushSnapshot = std::move(monitored);
+	});
+
 	g_strStreamingInterface = hook::get_address<decltype(g_strStreamingInterface)>(hook::get_pattern("48 8B 0D ? ? ? ? 48 8B 01 FF 90 90 00 00 00 B9", 3));
 #elif IS_RDR3
 	g_strStreamingInterface = hook::get_address<decltype(g_strStreamingInterface)>(hook::get_pattern("F6 04 01 01 74 0D 48 8B 0D", 9));
