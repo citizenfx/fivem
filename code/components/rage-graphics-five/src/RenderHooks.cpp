@@ -559,6 +559,7 @@ static bool IsSafeToUseDXGI()
 }
 
 extern HRESULT RootD3D11CreateDevice(_In_opt_ IDXGIAdapter* pAdapter, D3D_DRIVER_TYPE DriverType, HMODULE Software, UINT Flags, _In_reads_opt_(FeatureLevels) CONST D3D_FEATURE_LEVEL* pFeatureLevels, UINT FeatureLevels, UINT SDKVersion, _COM_Outptr_opt_ ID3D11Device** ppDevice, _Out_opt_ D3D_FEATURE_LEVEL* pFeatureLevel, _COM_Outptr_opt_ ID3D11DeviceContext** ppImmediateContext);
+extern void InstallAnisotropicFilteringFix(ID3D11Device* device);
 
 static void GoGetAdapter(IDXGIAdapter** ppAdapter)
 {
@@ -736,6 +737,11 @@ static HRESULT CreateD3D11DeviceWrap(_In_opt_ IDXGIAdapter* pAdapter, D3D_DRIVER
 
 	WaitForSingleObject(hEvent, INFINITE);
 	CloseHandle(hEvent);
+
+	if (SUCCEEDED(hresult) && ppDevice && *ppDevice)
+	{
+		InstallAnisotropicFilteringFix(*ppDevice);
+	}
 
 	return hresult;
 }
