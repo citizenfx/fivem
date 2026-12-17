@@ -184,6 +184,7 @@ int LuaOSCreateDir(lua_State* L)
 	auto handle = device->FindFirst(path, &fd);
 	if (handle != INVALID_DEVICE_HANDLE)
 	{
+		device->FindClose(handle);
 		lua_pushnil(L);
 		lua_pushfstring(L, "%s: %s", directoryPathString, "Directory already exists.");
 		lua_pushinteger(L, 1);
@@ -195,12 +196,10 @@ int LuaOSCreateDir(lua_State* L)
 		lua_pushnil(L);
 		lua_pushfstring(L, "%s: %s", directoryPathString, "Failed to create directory");
 		lua_pushinteger(L, 1);
-		device->FindClose(handle);
 		return 3;
 	}
 
 	lua_pushboolean(L, true);
-	device->FindClose(handle);
 	return 1;
 }
 
