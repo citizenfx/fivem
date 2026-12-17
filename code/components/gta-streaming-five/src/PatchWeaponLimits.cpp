@@ -2,8 +2,10 @@
 
 #include <Local.h>
 #include <Hooking.h>
+#include <jitasm.h>
 
 #include <CrossBuildRuntime.h>
+#include <PoolSizesState.h>
 
 class CWeaponComponentInfo
 {
@@ -40,9 +42,24 @@ struct PatternPair
 };
 
 // should be synced with CWeaponComponentInfo in gameconfig.xml
-constexpr int kNumWeaponComponentInfos = 2048;
+constexpr uint32_t kBaseNumWeaponComponentInfos = 2048;
+
+static uint32_t g_numWeaponComponentInfos;
 
 static CWeaponComponentInfo** weaponComponentInfoCollection;
+
+static uint32_t GetPoolSizeIncrease(const char* name)
+{
+	const auto& req = fx::PoolSizeManager::GetIncreaseRequest();
+	auto it = req.find(name);
+
+	return (it != req.end()) ? it->second : 0;
+}
+
+uint32_t GetNumWeaponInfoBlobs()
+{
+	return static_cast<uint32_t>(std::min<uint64_t>(uint64_t(kBaseNumWeaponInfoBlobs) + GetPoolSizeIncrease("CWeaponInfoBlob"), 0xFFFF));
+}
 
 static void RelocateRelative(std::initializer_list<PatternPair> list)
 {
@@ -66,12 +83,66 @@ static void RelocateRelative(std::initializer_list<PatternPair> list)
 	}
 }
 
+static void PatchComponentInfoBlobCapacity()
+{
+	const uint32_t countOffset = 0x10 + g_numWeaponComponentInfos * sizeof(CWeaponComponentInfo*);
+	const uint32_t nameOffset = countOffset + 8;
+	const uint32_t blobSize = countOffset + 0x18;
+
+	auto load = hook::get_pattern<char>("40 53 48 83 EC 20 E8 ? ? ? ? 48 8B 0D ? ? ? ? BA 4F 00 00 00 E8 ? ? ? ? EB ? 80 BB ? ? 00 00 00 75 ? 48 8B CB E8");
+	auto unloadBlobs = hook::get_call(load + 6);
+	auto loadBlob = hook::get_call(load + 42);
+	auto destroyInfos = hook::get_call(unloadBlobs + 41);
+
+	// allocation and initialization of a new blob
+	hook::put<uint32_t>(loadBlob + 0x13, blobSize);
+	hook::put<uint32_t>(loadBlob + 0x2E, countOffset);
+	hook::put<uint32_t>(loadBlob + 0x35, nameOffset);
+	hook::put<uint32_t>(loadBlob + 0x3B, nameOffset + 8);
+
+	// m_InfoBlobName release when unloading all blobs
+	hook::put<uint32_t>(unloadBlobs + 0x41, nameOffset);
+	hook::put<uint32_t>(unloadBlobs + 0x51, nameOffset + 8);
+	hook::put<uint32_t>(unloadBlobs + 0x58, nameOffset);
+
+	// m_Infos release
+	hook::put<uint32_t>(destroyInfos + 0x1D, countOffset);
+
+	if (xbr::IsGameBuildOrGreater<2944>())
+	{
+		hook::put<uint32_t>(destroyInfos + 0x42, countOffset);
+		hook::put<uint32_t>(destroyInfos + 0x75, countOffset);
+	}
+	else
+	{
+		hook::put<uint32_t>(destroyInfos + 0x41, countOffset);
+		hook::put<uint32_t>(destroyInfos + 0x74, countOffset);
+	}
+
+	// collecting all blob infos into the sorted collection
+	auto collectInfos = hook::get_pattern<char>("41 39 9A ? ? 00 00 7E ? 4D 8D 42 10");
+	hook::put<uint32_t>(collectInfos + 3, countOffset);
+	hook::put<uint32_t>(collectInfos + 0x2F, countOffset);
+
+	// info lookup by name
+	hook::put<uint32_t>(hook::get_pattern("4C 63 89 ? ? 00 00 4D 85 C9 7E ? 48 83 C1 10", 3), countOffset);
+
+	auto structureData = hook::get_address<char*>(loadBlob + 0x67) - 0x10;
+	auto members = *(char***)(structureData + 0x18);
+	auto memberOffsets = *(uint32_t**)(structureData + 0x20);
+
+	// members are m_Data, m_Infos, m_InfoBlobName
+	hook::put<uint32_t>(members[1] + 0x28, g_numWeaponComponentInfos);
+	hook::put<uint32_t>(&memberOffsets[2], nameOffset);
+}
+
 static HookFunction initFunction([]()
 {
 	// adjust CWeaponInfoBlob limit
-	hook::put<uint32_t>(hook::get_pattern("44 89 40 FE 48 8D 40 10 79 ? 44 89 83", 0x12), kNumWeaponInfoBlobs);
+	hook::put<uint32_t>(hook::get_pattern("44 89 40 FE 48 8D 40 10 79 ? 44 89 83", 0x12), GetNumWeaponInfoBlobs());
+	g_numWeaponComponentInfos = kBaseNumWeaponComponentInfos + GetPoolSizeIncrease("CWeaponComponentInfo");
 
-	weaponComponentInfoCollection = (CWeaponComponentInfo**)hook::AllocateStubMemory(sizeof(CWeaponComponentInfo*) * kNumWeaponComponentInfos);
+	weaponComponentInfoCollection = (CWeaponComponentInfo**)hook::AllocateStubMemory(sizeof(CWeaponComponentInfo*) * g_numWeaponComponentInfos);
 
 	RelocateRelative({
 		{ "42 8D 0C 02 4C 8D 0D ? ? ? ? D1 F9", 1, 0, 7 },
@@ -107,4 +178,30 @@ static HookFunction initFunction([]()
 			{ "47 8D 14 0B 4C 8D 05 ? ? ? ? 41 D1 FA", 1, 0, 7 },
 		});
 	}
+
+	if (uint32_t increase = GetPoolSizeIncrease("MaxExtraWeaponModelInfos"); increase > 0)
+	{
+		auto location = hook::get_pattern<char>("8B D7 48 8B 48 20 44 8B 83 ? ? 00 00 48 8B 01 FF 50 20");
+
+		static struct MaxExtraWeaponModelInfosStub : jitasm::Frontend
+		{
+			int32_t disp;
+			int32_t increase;
+
+			virtual void InternalMain() override
+			{
+				mov(r8d, dword_ptr[rbx + disp]);
+				add(r8d, increase);
+				ret();
+			}
+		} stub;
+
+		stub.disp = *(int32_t*)(location + 9);
+		stub.increase = (int32_t)increase;
+
+		hook::nop(location + 6, 7);
+		hook::call(location + 6, stub.GetCode());
+	}
+
+	PatchComponentInfoBlobCapacity();
 });
