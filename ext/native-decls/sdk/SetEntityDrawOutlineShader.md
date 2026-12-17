@@ -16,7 +16,7 @@ Variants are:
 
 * **0**: Default value, gauss shader.
 * **1**: 2px wide solid color outline.
-* **2**: Fullscreen solid color except for entity.
+* **2**: Fullscreen solid color except for entity, always with the global color.
 
 ## Parameters
 

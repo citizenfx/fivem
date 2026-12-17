@@ -12,6 +12,14 @@ void SET_ENTITY_DRAW_OUTLINE_RENDER_TECHNIQUE(char* techniqueGroup);
 
 Sets the render technique for drawing an entity's outline. This function allows you to specify a technique group name to control how the entity's outline is rendered in the game.
 
+The group is used for every outlined entity. A shader that doesn't have the group draws nothing, so the outline only covers the parts of the entity whose shaders have it:
+
+* `lightweight0`: vehicles (body and wheels), objects and ped skin, but not ped clothing.
+* `waterreflectionalphaclip`: peds, including clothing, and the wheels of vehicles but not their body.
+* `unlit`: vehicle paint and glass only, so no wheels, interior or peds.
+
+When no group is set, `waterreflectionalphaclip` is used for peds and `lightweight0` for every other entity. The group is reset when the resource that set it stops.
+
 List of known technique group's:
 
 ```
