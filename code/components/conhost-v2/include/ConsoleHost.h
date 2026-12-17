@@ -29,5 +29,7 @@ namespace ConHost
 
 	CONHOST_EXPORT void SetConfirmationModal(const std::string& name, const std::string& description, std::function<void(bool)> callback);
 
+	CONHOST_EXPORT void SetInGameConfirmationModal(const std::string& name, const std::string& description, std::function<void(bool)> callback);
+
 	CONHOST_EXPORT void ClearConfirmationModal();
 }

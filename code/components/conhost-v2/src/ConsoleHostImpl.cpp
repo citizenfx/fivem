@@ -91,7 +91,7 @@ bool IsConfirmationModalVisible()
 	}
 
 #ifdef WITH_NUI
-	if (!nui::HasMainUI())
+	if (!nui::HasMainUI() && !g_confirmationModal.ShowsInGame())
 	{
 		return false;
 	}

@@ -22,6 +22,7 @@ struct ConfirmationModal
 	};
 
 	std::atomic<bool> m_isActive{ false };
+	std::atomic<bool> m_showInGame{ false };
 	std::mutex m_mutex;
 	std::string m_title;
 	std::string m_desc;
@@ -34,13 +35,19 @@ struct ConfirmationModal
 		return m_isActive.load();
 	}
 
-	void Set(const std::string& title, const std::string& desc, std::function<void(bool)> callback)
+	bool ShowsInGame() const
+	{
+		return m_showInGame.load();
+	}
+
+	void Set(const std::string& title, const std::string& desc, std::function<void(bool)> callback, bool showInGame = false)
 	{
 		std::lock_guard<std::mutex> lock(m_mutex);
 		m_title = title;
 		m_desc = desc;
 		m_callback = std::move(callback);
 		++m_generation;
+		m_showInGame.store(showInGame);
 		m_isActive.store(true);
 	}
 
@@ -86,6 +93,7 @@ private:
 		m_callback = nullptr;
 		++m_generation;
 		m_isActive.store(false);
+		m_showInGame.store(false);
 	}
 };
 
