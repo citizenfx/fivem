@@ -610,7 +610,7 @@ void NetLibrary::RunFrame()
 
 			OnConnectionProgress("Downloading completed", 1, 1, false);
 
-			break;
+			[[fallthrough]];
 
 		case CS_FETCHING:
 			if ((GetTickCount() - m_lastConnect) > 5000)
