@@ -815,13 +815,21 @@ namespace fx {
 
 		m_offset = fx::usec();
 		m_frames = frames;
-		m_recording = true;
-		g_recordProfilerTime = true;
-		m_events = {};
+
+		// `m_events = {}` resolves to operator=(initializer_list), which destroys the elements but keeps every
+		// allocated segment. the capacity of the largest recording would stay committed until the process exits,
+		// so swap with an empty vector to actually release it.
+		tbb::concurrent_vector<ProfilerEvent>{}.swap(m_events);
 		m_resources.clear();
 
 		m_script = resource != "";
 		m_resource_name = resource;
+
+		// PushEvent appends without holding m_eventsMutex as soon as m_recording is set, and swap/clear are not
+		// concurrency-safe, so only start accepting events once the state above is reset. g_recordProfilerTime
+		// goes first as events constructed without it are timestamped with 0.
+		g_recordProfilerTime = true;
+		m_recording = true;
 	}
 
 	void ProfilerComponent::StopRecording()
