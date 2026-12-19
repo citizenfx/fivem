@@ -1091,6 +1091,32 @@ static InitFunction initFunction2([]()
 			{
 				success = false;
 			}
+			else if (IsResourceExecuting(resource->GetName()))
+			{
+				// the target's code is further up the stack (it called into us through an event, export or
+				// command), stopping it now would destroy its runtime under that code. stop it on the next tick.
+				auto resourceName = resource->GetName();
+
+				gscomms_execute_callback_on_main_thread([resourceManager, resourceName]()
+				{
+					auto resource = resourceManager->GetResource(resourceName, false);
+
+					if (!resource.GetRef())
+					{
+						return;
+					}
+
+					if (IsResourceExecuting(resourceName))
+					{
+						trace("^3Couldn't stop resource %s, it's still running.^7\n", resourceName);
+						return;
+					}
+
+					resource->Stop();
+				}, true);
+
+				success = true;
+			}
 			else
 			{
 				success = resource->Stop();
