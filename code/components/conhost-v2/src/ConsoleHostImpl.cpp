@@ -678,9 +678,10 @@ static void BuildFont(float scale)
 		ImFontConfig fontCfg;
 		fontCfg.FontDataOwnedByAtlas = false;
 
-		io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, 22.0f * scale, &fontCfg, ranges.Data);
-		consoleFontSmall = io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, 18.0f * scale, &fontCfg, ranges.Data);
-		consoleFontTiny = io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, 14.0f * scale, &fontCfg, ranges.Data);
+		// ImGui snaps rows to whole pixels: with a fractional font size (e.g. 27.5px at 125% DPI), text selection drifts away from the drawn rows
+		io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, roundf(22.0f * scale), &fontCfg, ranges.Data);
+		consoleFontSmall = io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, roundf(18.0f * scale), &fontCfg, ranges.Data);
+		consoleFontTiny = io.Fonts->AddFontFromMemoryTTF(fontData.get(), fontSize, roundf(14.0f * scale), &fontCfg, ranges.Data);
 
 		io.Fonts->Build();
 	}
