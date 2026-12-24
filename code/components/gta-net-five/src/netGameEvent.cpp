@@ -37,6 +37,9 @@ struct netGameEventState
 	std::chrono::milliseconds time;
 	bool sent;
 
+	// players that still have to reply, only used by events that need every reply
+	std::vector<uint16_t> pendingReplies;
+
 	netGameEventState()
 		: ev(nullptr), time(0), sent(false)
 	{
@@ -353,7 +356,26 @@ static bool EventNeedsOriginalPlayer(rage::netGameEvent* ev)
 	return false;
 }
 
-static void SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
+static bool EventNeedsAllReplies(rage::netGameEvent* ev)
+{
+#ifdef IS_RDR3
+	// only granted once every player it was sent to has replied
+	return HashString(ev->GetName()) == HashString("NETWORK_PLAYER_REQUEST_CONTENTION_EVENT");
+#else
+	return false;
+#endif
+}
+
+/// Marks a player as having replied. Returns true if the event isn't waiting for anyone else.
+static bool ReceivedLastReply(netGameEventState& state, uint16_t playerId)
+{
+	auto& pending = state.pendingReplies;
+	pending.erase(std::remove(pending.begin(), pending.end(), playerId), pending.end());
+
+	return pending.empty();
+}
+
+static std::vector<uint16_t> SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
 {
 	// TODO: use a real player for some things
 	rage::EnsurePlayer31();
@@ -427,7 +449,7 @@ static void SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
 		if (ev->eventType >= eventIdentsToHash.size())
 		{
 			// invalid event id
-			return;
+			return {};
 		}
 
 		net::packet::ClientNetGameEventV2Packet clientNetGameEvent;
@@ -458,6 +480,8 @@ static void SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
 			trace("Serialization of the net game event packet failed. Event target count: %d, Data length: %d\n", targetPlayersVector.size(), rlBuffer.GetDataLength());
 		}
 	}
+
+	return targetPlayersVector;
 }
 
 void rage::HandleNetGameEvent(const char* idata, size_t len)
@@ -521,8 +545,11 @@ void rage::HandleNetGameEvent(const char* idata, size_t len)
 				em->RemoveEvent(ev);
 #endif
 
-				delete ev;
-				g_events.erase({ eventType, eventHeader });
+				if (ReceivedLastReply(evSetIt->second, sourcePlayerId))
+				{
+					delete ev;
+					g_events.erase(evSetIt);
+				}
 			}
 		}
 	}
@@ -619,8 +646,11 @@ void rage::HandleNetGameEventV2(net::packet::ServerNetGameEventV2& serverNetGame
 				ev->HandleExtraData(&rlBuffer, player, rage::GetLocalPlayer());
 #endif
 
-				delete ev;
-				g_eventsV2.erase({ eventNameHash, eventHeader });
+				if (ReceivedLastReply(evSetIt->second, sourcePlayerId))
+				{
+					delete ev;
+					g_eventsV2.erase(evSetIt);
+				}
 			}
 		}
 	}
@@ -1118,7 +1148,12 @@ namespace rage
 			{
 				if (!evSet.sent)
 				{
-					SendGameEventRaw(std::get<1>(eventPair.first), ev);
+					auto targetPlayers = SendGameEventRaw(std::get<1>(eventPair.first), ev);
+
+					if (EventNeedsAllReplies(ev))
+					{
+						evSet.pendingReplies = std::move(targetPlayers);
+					}
 
 					evSet.sent = true;
 				}
@@ -1155,7 +1190,12 @@ namespace rage
 			{
 				if (!evSet.sent)
 				{
-					SendGameEventRaw(std::get<1>(eventPair.first), ev);
+					auto targetPlayers = SendGameEventRaw(std::get<1>(eventPair.first), ev);
+
+					if (EventNeedsAllReplies(ev))
+					{
+						evSet.pendingReplies = std::move(targetPlayers);
+					}
 
 					evSet.sent = true;
 				}
