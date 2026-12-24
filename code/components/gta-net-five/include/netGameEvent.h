@@ -31,7 +31,7 @@ namespace rage
 
 		virtual void PrepareReply(rage::datBitBuffer* buffer, CNetGamePlayer* replyPlayer) = 0;
 
-		virtual void HandleReply(rage::datBitBuffer* buffer, CNetGamePlayer* sourcePlayer) = 0;
+		virtual void HandleReply(rage::datBitBuffer* buffer, CNetGamePlayer* sourcePlayer, CNetGamePlayer* targetPlayer) = 0;
 
 #ifdef GTA_FIVE
 		virtual void PrepareExtraData(rage::datBitBuffer* buffer, bool isReply, CNetGamePlayer* player, CNetGamePlayer* unkPlayer) = 0;

@@ -1204,13 +1204,14 @@ static int GetPlayersNearPoint(const float* point, float range, CNetGamePlayer* 
 	return idx;
 }
 #elif IS_RDR3
-static int(*g_origGetPlayersNearPoint)(const float* point, uint32_t unkIndex, void* outIndex, CNetGamePlayer* outArray[32], bool unkVal, float range, bool sorted);
+// the game passes the range squared, and a flag saying whether the range should be checked at all
+static int(*g_origGetPlayersNearPoint)(const float* point, uint32_t unkIndex, void* outIndex, CNetGamePlayer* outArray[32], bool checkRange, float rangeSquared, bool sorted);
 
-static int GetPlayersNearPoint(const float* point, uint32_t unkIndex, void* outIndex, CNetGamePlayer* outArray[32], bool unkVal, float range, bool sorted)
+static int GetPlayersNearPoint(const float* point, uint32_t unkIndex, void* outIndex, CNetGamePlayer* outArray[32], bool checkRange, float rangeSquared, bool sorted)
 {
 	if (!icgi->OneSyncEnabled)
 	{
-		return g_origGetPlayersNearPoint(point, unkIndex, outIndex, outArray, range, range, sorted);
+		return g_origGetPlayersNearPoint(point, unkIndex, outIndex, outArray, checkRange, rangeSquared, sorted);
 	}
 
 	CNetGamePlayer* tempArray[512];
@@ -1226,7 +1227,15 @@ static int GetPlayersNearPoint(const float* point, uint32_t unkIndex, void* outI
 		{
 			alignas(16) float vectorPos[4];
 
-			if (range >= 100000000.0f || VectorDistance(point, getNetPlayerRelevancePosition(vectorPos, player, nullptr)) < range)
+			bool inRange = true;
+
+			if (checkRange)
+			{
+				float distance = VectorDistance(point, getNetPlayerRelevancePosition(vectorPos, player, nullptr));
+				inRange = (distance * distance) <= rangeSquared;
+			}
+
+			if (inRange)
 			{
 				tempArray[idx] = player;
 				idx++;

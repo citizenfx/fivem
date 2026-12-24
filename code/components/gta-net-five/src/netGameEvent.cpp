@@ -342,6 +342,12 @@ static bool EventNeedsOriginalPlayer(rage::netGameEvent* ev)
 	{
 		return true;
 	}
+#elif IS_RDR3
+	// checks its target players by their own physical index
+	if (HashString(ev->GetName()) == HashString("NETWORK_PLAYER_REQUEST_CONTENTION_EVENT"))
+	{
+		return true;
+	}
 #endif
 
 	return false;
@@ -502,7 +508,7 @@ void rage::HandleNetGameEvent(const char* idata, size_t len)
 
 			if (ev)
 			{
-				ev->HandleReply(&rlBuffer, player);
+				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
 
 #ifdef GTA_FIVE
 				ev->HandleExtraData(&rlBuffer, true, player, rage::GetLocalPlayer());
@@ -605,7 +611,7 @@ void rage::HandleNetGameEventV2(net::packet::ServerNetGameEventV2& serverNetGame
 
 			if (ev)
 			{
-				ev->HandleReply(&rlBuffer, player);
+				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
 
 #ifdef GTA_FIVE
 				ev->HandleExtraData(&rlBuffer, true, player, rage::GetLocalPlayer());
