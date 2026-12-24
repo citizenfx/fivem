@@ -37,8 +37,10 @@ struct netGameEventState
 	std::chrono::milliseconds time;
 	bool sent;
 
+#ifdef IS_RDR3
 	// players that still have to reply, only used by events that need every reply
 	std::vector<uint16_t> pendingReplies;
+#endif
 
 	netGameEventState()
 		: ev(nullptr), time(0), sent(false)
@@ -356,14 +358,11 @@ static bool EventNeedsOriginalPlayer(rage::netGameEvent* ev)
 	return false;
 }
 
+#ifdef IS_RDR3
 static bool EventNeedsAllReplies(rage::netGameEvent* ev)
 {
-#ifdef IS_RDR3
 	// only granted once every player it was sent to has replied
 	return HashString(ev->GetName()) == HashString("NETWORK_PLAYER_REQUEST_CONTENTION_EVENT");
-#else
-	return false;
-#endif
 }
 
 /// Marks a player as having replied. Returns true if the event isn't waiting for anyone else.
@@ -375,7 +374,10 @@ static bool ReceivedLastReply(netGameEventState& state, uint16_t playerId)
 	return pending.empty();
 }
 
-static std::vector<uint16_t> SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
+static void SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev, std::vector<uint16_t>& pendingReplies)
+#else
+static void SendGameEventRaw(uint16_t eventId, rage::netGameEvent* ev)
+#endif
 {
 	// TODO: use a real player for some things
 	rage::EnsurePlayer31();
@@ -449,7 +451,7 @@ static std::vector<uint16_t> SendGameEventRaw(uint16_t eventId, rage::netGameEve
 		if (ev->eventType >= eventIdentsToHash.size())
 		{
 			// invalid event id
-			return {};
+			return;
 		}
 
 		net::packet::ClientNetGameEventV2Packet clientNetGameEvent;
@@ -481,7 +483,12 @@ static std::vector<uint16_t> SendGameEventRaw(uint16_t eventId, rage::netGameEve
 		}
 	}
 
-	return targetPlayersVector;
+#ifdef IS_RDR3
+	if (EventNeedsAllReplies(ev))
+	{
+		pendingReplies = std::move(targetPlayersVector);
+	}
+#endif
 }
 
 void rage::HandleNetGameEvent(const char* idata, size_t len)
@@ -532,11 +539,13 @@ void rage::HandleNetGameEvent(const char* idata, size_t len)
 
 			if (ev)
 			{
-				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
-
 #ifdef GTA_FIVE
+				ev->HandleReply(&rlBuffer, player);
+
 				ev->HandleExtraData(&rlBuffer, true, player, rage::GetLocalPlayer());
 #elif IS_RDR3
+				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
+
 				ev->HandleExtraData(&rlBuffer, player, rage::GetLocalPlayer());
 #endif
 
@@ -545,11 +554,15 @@ void rage::HandleNetGameEvent(const char* idata, size_t len)
 				em->RemoveEvent(ev);
 #endif
 
-				if (ReceivedLastReply(evSetIt->second, sourcePlayerId))
+#ifdef IS_RDR3
+				if (!ReceivedLastReply(evSetIt->second, sourcePlayerId))
 				{
-					delete ev;
-					g_events.erase(evSetIt);
+					return;
 				}
+#endif
+
+				delete ev;
+				g_events.erase({ eventType, eventHeader });
 			}
 		}
 	}
@@ -638,19 +651,25 @@ void rage::HandleNetGameEventV2(net::packet::ServerNetGameEventV2& serverNetGame
 
 			if (ev)
 			{
-				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
-
 #ifdef GTA_FIVE
+				ev->HandleReply(&rlBuffer, player);
+
 				ev->HandleExtraData(&rlBuffer, true, player, rage::GetLocalPlayer());
 #elif IS_RDR3
+				ev->HandleReply(&rlBuffer, player, rage::GetLocalPlayer());
+
 				ev->HandleExtraData(&rlBuffer, player, rage::GetLocalPlayer());
 #endif
 
-				if (ReceivedLastReply(evSetIt->second, sourcePlayerId))
+#ifdef IS_RDR3
+				if (!ReceivedLastReply(evSetIt->second, sourcePlayerId))
 				{
-					delete ev;
-					g_eventsV2.erase(evSetIt);
+					return;
 				}
+#endif
+
+				delete ev;
+				g_eventsV2.erase({ eventNameHash, eventHeader });
 			}
 		}
 	}
@@ -1148,12 +1167,11 @@ namespace rage
 			{
 				if (!evSet.sent)
 				{
-					auto targetPlayers = SendGameEventRaw(std::get<1>(eventPair.first), ev);
-
-					if (EventNeedsAllReplies(ev))
-					{
-						evSet.pendingReplies = std::move(targetPlayers);
-					}
+#ifdef GTA_FIVE
+					SendGameEventRaw(std::get<1>(eventPair.first), ev);
+#elif IS_RDR3
+					SendGameEventRaw(std::get<1>(eventPair.first), ev, evSet.pendingReplies);
+#endif
 
 					evSet.sent = true;
 				}
@@ -1190,12 +1208,11 @@ namespace rage
 			{
 				if (!evSet.sent)
 				{
-					auto targetPlayers = SendGameEventRaw(std::get<1>(eventPair.first), ev);
-
-					if (EventNeedsAllReplies(ev))
-					{
-						evSet.pendingReplies = std::move(targetPlayers);
-					}
+#ifdef GTA_FIVE
+					SendGameEventRaw(std::get<1>(eventPair.first), ev);
+#elif IS_RDR3
+					SendGameEventRaw(std::get<1>(eventPair.first), ev, evSet.pendingReplies);
+#endif
 
 					evSet.sent = true;
 				}
