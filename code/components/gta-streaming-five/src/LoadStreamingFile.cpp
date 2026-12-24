@@ -1738,8 +1738,239 @@ static hook::cdecl_stub<void()> _initVehiclePaintRamps([]()
 });
 #endif
 
+#ifdef IS_RDR3
+// The game reads item database catalogs (such as catalog_mp) from its data file list once, during INIT_CORE. The mounter it
+// registers for them is a stub, which builds a file reference and discards it, so pass the file to the manager instead.
+static hook::cdecl_stub<void*(void* file, int type, const char* name)> _itemDatabaseFile_ctor([]()
+{
+	return hook::get_call(hook::get_pattern("8B 17 48 8D 4C 24 20 4C 8B C3 E8 ? ? ? ? 48 8D 54 24 20 48 8B CE E8", 10));
+});
+
+static hook::cdecl_stub<bool(void* manager, void* file)> _itemDatabase_loadFile([]()
+{
+	return hook::get_call(hook::get_pattern("8B 17 48 8D 4C 24 20 4C 8B C3 E8 ? ? ? ? 48 8D 54 24 20 48 8B CE E8", 23));
+});
+
+static hook::cdecl_stub<void*()> _getItemDatabase([]()
+{
+	return hook::get_call(hook::get_pattern("8B 59 50 8B FA 48 8B F1 E8 ? ? ? ? C1 EB 03", 8));
+});
+
+// atBinaryMap<uint32_t, CatalogItem>, sorted by key
+struct ItemDatabaseItem
+{
+	uint32_t key;
+	char pad[212];
+};
+
+struct ItemDatabaseItemMap
+{
+	bool sorted;
+	ItemDatabaseItem* items;
+	uint16_t count;
+	uint16_t capacity;
+};
+
+struct ItemDatabaseData
+{
+	char pad[0xD8];
+	ItemDatabaseItemMap items;
+};
+
+struct ItemDatabaseStore
+{
+	void** vtbl;
+	char pad[0xC60];
+	ItemDatabaseData* data;
+};
+
+struct ItemDatabaseLoadedFile
+{
+	ItemDatabaseData* data;
+	char pad[0x2A];
+	char name[0x800];
+};
+
+static_assert(sizeof(ItemDatabaseItem) == 216);
+static_assert(offsetof(ItemDatabaseItemMap, items) == 8);
+static_assert(offsetof(ItemDatabaseStore, data) == 0xC68);
+static_assert(offsetof(ItemDatabaseLoadedFile, name) == 0x32);
+
+static constexpr size_t kItemDatabaseStoreOffset = 0x3B8;
+
+// file name -> keys it added
+static std::map<std::string, std::vector<uint32_t>> g_addedDatabaseItems;
+
+static bool (*g_origItemDatabaseStore_Set)(ItemDatabaseStore* store, ItemDatabaseLoadedFile* file);
+
+// The game replaces the whole database with each file it loads. For files from resources, add their items to it instead.
+static bool ItemDatabaseStore_Set(ItemDatabaseStore* store, ItemDatabaseLoadedFile* file)
+{
+	auto addedItems = g_addedDatabaseItems.find(file->name);
+
+	if (addedItems == g_addedDatabaseItems.end() || !file->data || !store->data)
+	{
+		return g_origItemDatabaseStore_Set(store, file);
+	}
+
+	auto& target = store->data->items;
+	auto& source = file->data->items;
+
+	std::vector<ItemDatabaseItem> merged(target.items, target.items + target.count);
+
+	for (auto item = source.items; item != source.items + source.count; ++item)
+	{
+		auto it = std::lower_bound(merged.begin(), merged.end(), item->key, [](const ItemDatabaseItem& left, uint32_t right)
+		{
+			return left.key < right;
+		});
+
+		if (merged.size() == UINT16_MAX || (it != merged.end() && it->key == item->key))
+		{
+			trace("Item 0x%08x from %s was not added to the item database: %s.\n", item->key, file->name, merged.size() == UINT16_MAX ? "it is full" : "it already exists");
+			continue;
+		}
+
+		merged.insert(it, *item);
+		addedItems->second.push_back(item->key);
+	}
+
+	if (!addedItems->second.empty())
+	{
+		// The previous array is not freed, as the game may still hold pointers to its items.
+		size_t size = merged.size() * sizeof(ItemDatabaseItem);
+		auto items = (ItemDatabaseItem*)rage::GetAllocator()->Allocate(size, 16, 0);
+		memcpy(items, merged.data(), size);
+
+		target.items = items;
+		target.count = target.capacity = uint16_t(merged.size());
+	}
+
+	trace("Added %d items from %s to the item database.\n", addedItems->second.size(), file->name);
+
+	return true;
+}
+
+class CfxItemDatabaseMounter : public CDataFileMountInterface
+{
+public:
+	virtual bool LoadDataFile(CDataFileMgr::DataFile* entry) override
+	{
+		auto manager = _getItemDatabase();
+		auto store = (ItemDatabaseStore*)((char*)manager + kItemDatabaseStoreOffset);
+
+		if (!g_origItemDatabaseStore_Set)
+		{
+			MH_Initialize();
+			MH_CreateHook(store->vtbl[3], ItemDatabaseStore_Set, (void**)&g_origItemDatabaseStore_Set);
+			MH_EnableHook(store->vtbl[3]);
+		}
+
+		g_addedDatabaseItems[entry->name] = {};
+
+		// 0x158 is the type of catalog_mp
+		alignas(16) char file[0xC28] = { 0 };
+		_itemDatabaseFile_ctor(file, 0x158, entry->name);
+
+		return _itemDatabase_loadFile(manager, file);
+	}
+
+	virtual void UnloadDataFile(CDataFileMgr::DataFile* entry) override
+	{
+		auto addedItems = g_addedDatabaseItems.find(entry->name);
+
+		if (addedItems == g_addedDatabaseItems.end())
+		{
+			return;
+		}
+
+		auto store = (ItemDatabaseStore*)((char*)_getItemDatabase() + kItemDatabaseStoreOffset);
+
+		if (store->data)
+		{
+			auto& map = store->data->items;
+			auto& keys = addedItems->second;
+
+			auto end = std::remove_if(map.items, map.items + map.count, [&keys](const ItemDatabaseItem& item)
+			{
+				return std::find(keys.begin(), keys.end(), item.key) != keys.end();
+			});
+
+			map.count = uint16_t(end - map.items);
+		}
+
+		g_addedDatabaseItems.erase(addedItems);
+	}
+};
+
+static CfxItemDatabaseMounter g_itemDatabaseMounter;
+
+// The catalog allocator, which is also used to free the file once it has been parsed.
+static void** g_itemDatabaseAllocator;
+
+static void* (*g_origReadItemDatabaseFile)(const char* name, int64_t* size);
+
+// The game appends '.rpf' to the name and looks for a file with the same name inside. Read loose .ymt files directly.
+static void* ReadItemDatabaseFile(const char* name, int64_t* size)
+{
+	if (!boost::algorithm::iends_with(name, ".ymt"))
+	{
+		return g_origReadItemDatabaseFile(name, size);
+	}
+
+	rage::fiDevice* device = rage::fiDevice::GetDevice(name, true);
+
+	if (!device)
+	{
+		return nullptr;
+	}
+
+	uint64_t handle = device->Open(name, true);
+
+	if (handle == uint64_t(-1))
+	{
+		return nullptr;
+	}
+
+	void* data = nullptr;
+	int length = device->GetFileLength(handle);
+
+	if (length > 0)
+	{
+		auto allocate = (void* (*)(void* self, size_t size, size_t align, int subAllocator))(*(void***)g_itemDatabaseAllocator)[3];
+		data = allocate(g_itemDatabaseAllocator, length, 16, 1);
+
+		if (data)
+		{
+			device->Read(handle, data, length);
+			*size = length;
+		}
+	}
+
+	device->Close(handle);
+
+	return data;
+}
+
+static HookFunction itemDatabaseHookFunction([]()
+{
+	auto location = hook::get_pattern<char>("48 8D 4F 22 48 83 65 6F 00 C7 45 B7 03 00 00 00 E8", 16);
+	hook::set_call(&g_origReadItemDatabaseFile, location);
+	hook::call(location, ReadItemDatabaseFile);
+
+	g_itemDatabaseAllocator = hook::get_address<void**>(hook::get_pattern("44 8D 4E 01 49 89 16 44 8D 46 10 48 8B 05 ? ? ? ? 48 8D 0D", 21));
+});
+#endif
+
 static CDataFileMountInterface* LookupDataFileMounter(const std::string& type)
 {
+#ifdef IS_RDR3
+	if (type == "ITEMDATABASE_FILE")
+	{
+		return &g_itemDatabaseMounter;
+	}
+#endif
+
 	if (type == "CFX_PSEUDO_ENTRY")
 	{
 		return &g_staticPseudoMounter;
@@ -2772,6 +3003,42 @@ static void LoadDataFiles()
 	}
 #endif
 }
+
+#ifdef IS_RDR3
+// The dependencies of a new particle asset (textures, drawables and samplers, usually from 'core') are read when the
+// asset is loaded, which happens while INIT_SESSION runs. Data files are otherwise mounted after INIT_SESSION, too late:
+// the effect then simulates but its particles are never drawn.
+//
+// The metaped registries (METAPED_ASSETS, METAPED_SHOP_ITEMS) are sorted and indexed once, also during INIT_SESSION.
+// Mounting a file only appends its entries: when that happens afterwards, the new entries are never found, and pointers
+// cached to the existing ones are left dangling if the array is reallocated.
+//
+// Weapon infos copy the model from the item database (ITEMDATABASE_FILE) when they are loaded, so its items have to exist first.
+static void LoadEarlyDataFiles()
+{
+	std::vector<std::pair<std::string, std::string>> early;
+
+	for (auto it = g_dataFiles.begin(); it != g_dataFiles.end();)
+	{
+		if (it->first == "PTFXASSETINFO_FILE" || it->first == "METAPED_ASSETS" || it->first == "METAPED_SHOP_ITEMS" || it->first == "ITEMDATABASE_FILE")
+		{
+			early.push_back(*it);
+			it = g_dataFiles.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+
+	HandleDataFileList(early, [](CDataFileMountInterface* mounter, CDataFileMgr::DataFile& entry)
+	{
+		return mounter->LoadDataFile(&entry);
+	});
+
+	g_loadedDataFiles.insert(g_loadedDataFiles.end(), early.begin(), early.end());
+}
+#endif
 
 DLL_EXPORT void ForceMountDataFile(const std::pair<std::string, std::string>& dataFile)
 {
@@ -4059,6 +4326,9 @@ static HookFunction hookFunction([]()
 			g_lockReload = false;
 
 			LoadStreamingFiles(LoadType::BeforeSession);
+#ifdef IS_RDR3
+			LoadEarlyDataFiles();
+#endif
 		}
 		else if (type == rage::INIT_CORE)
 		{
