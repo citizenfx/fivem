@@ -2730,13 +2730,17 @@ static void LoadDataFiles()
 // The dependencies of a new particle asset (textures, drawables and samplers, usually from 'core') are read when the
 // asset is loaded, which happens while INIT_SESSION runs. Data files are otherwise mounted after INIT_SESSION, too late:
 // the effect then simulates but its particles are never drawn.
+//
+// The metaped registries (METAPED_ASSETS, METAPED_SHOP_ITEMS) are sorted and indexed once, also during INIT_SESSION.
+// Mounting a file only appends its entries: when that happens afterwards, the new entries are never found, and pointers
+// cached to the existing ones are left dangling if the array is reallocated.
 static void LoadEarlyDataFiles()
 {
 	std::vector<std::pair<std::string, std::string>> early;
 
 	for (auto it = g_dataFiles.begin(); it != g_dataFiles.end();)
 	{
-		if (it->first == "PTFXASSETINFO_FILE")
+		if (it->first == "PTFXASSETINFO_FILE" || it->first == "METAPED_ASSETS" || it->first == "METAPED_SHOP_ITEMS")
 		{
 			early.push_back(*it);
 			it = g_dataFiles.erase(it);
