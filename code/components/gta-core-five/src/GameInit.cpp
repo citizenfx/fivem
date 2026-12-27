@@ -30,18 +30,6 @@ FiveGameInit g_gameInit;
 fwEvent<const char*> OnKillNetwork;
 fwEvent<> OnKillNetworkDone;
 
-void AddCustomText(const char* key, const char* value);
-
-static hook::cdecl_stub<void(int unk, uint32_t* titleHash, uint32_t* messageHash, uint32_t* subMessageHash, int flags, bool, int8_t, void*, void*, bool, bool)> setWarningMessage([] ()
-{
-	return hook::get_call(hook::get_pattern("4D 89 43 ? 4D 8D 43 ? 4D 8D 4B", 12));
-});
-
-static hook::cdecl_stub<int(bool, int)> getWarningResult([] ()
-{
-	return hook::get_call(hook::pattern("33 D2 33 C9 E8 ? ? ? ? 48 83 F8 04 0F 84").count(1).get(0).get<void>(4));
-});
-
 extern volatile bool g_isNetworkKilled;
 
 void FiveGameInit::KillNetwork(const wchar_t* errorString)
@@ -301,40 +289,6 @@ static InitFunction initFunction([] ()
 #endif
 
 		throw std::runtime_error("_except command used");
-	});
-
-	static int warningMessageActive = false;
-	static ConVar<int> warningMessageResult("warningMessageResult", ConVar_Internal, 0);
-	static int wmButtons;
-
-	static ConsoleCommand warningMessageCmd("warningMessage", [](const std::string& heading, const std::string& label, const std::string& label2, int buttons)
-	{
-		AddCustomText("CUST_WARN_HEADING", heading.c_str());
-		AddCustomText("CUST_WARN_LABEL", label.c_str());
-		AddCustomText("CUST_WARN_LABEL2", label2.c_str());
-
-		wmButtons = buttons;
-		warningMessageActive = true;
-	});
-
-	OnGameFrame.Connect([]()
-	{
-		if (warningMessageActive)
-		{
-			uint32_t headingHash = HashString("CUST_WARN_HEADING");
-			uint32_t labelHash = HashString("CUST_WARN_LABEL");
-			uint32_t label2Hash = HashString("CUST_WARN_LABEL2");
-
-			NativeInvoke::Invoke<0xDC38CC1E35B6A5D7, uint32_t>("CUST_WARN_HEADING", "CUST_WARN_LABEL", wmButtons, "CUST_WARN_LABEL2", 0, -1, 0, 0, 1);
-
-			int result = getWarningResult(true, 0);
-
-			if (result != 0)
-			{
-				warningMessageResult.GetHelper()->SetRawValue(result);
-				warningMessageActive = false;
-			}
-		}
 	});
 
 	Instance<ICoreGameInit>::Set(&g_gameInit);
